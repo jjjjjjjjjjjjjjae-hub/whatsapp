@@ -5,6 +5,7 @@ type User = {
   number: number;
   label: string;
   displayName?: string;
+  phone?: string;
   createdAt: number;
   isOnline?: boolean;
 };
@@ -320,6 +321,7 @@ export class ChatRoom extends DurableObject<Env> {
       number: row.number,
       label: row.label,
       displayName: row.display_name || undefined,
+      phone: row.phone || undefined,
       createdAt: row.created_at,
     };
   }

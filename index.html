@@ -171,24 +171,6 @@
       letter-spacing: -0.14cqw;
     }
 
-    .server-identity {
-      display: flex;
-      flex-direction: column;
-      gap: .45cqw;
-      min-width: 24cqw;
-      margin-left: 2.5cqw;
-      color: var(--muted);
-      font-size: 2.1cqw;
-      line-height: 1;
-    }
-
-    .server-identity strong {
-      color: var(--green);
-      font-size: 2.75cqw;
-      font-weight: 700;
-      letter-spacing: .05cqw;
-    }
-
     .header-actions {
       display: flex;
       align-items: center;
@@ -209,18 +191,6 @@
     .icon-button { width: 7cqw; height: 7cqw; }
     .icon-button svg { width: 5.1cqw; height: 5.1cqw; }
     .menu-dots { width: 1.4cqw; height: 5.4cqw; }
-
-    .notification-button {
-      color: var(--primary);
-    }
-
-    .notification-button.enabled {
-      color: var(--green);
-    }
-
-    .notification-button.denied {
-      color: var(--muted);
-    }
 
     .search-wrap {
       position: relative;
@@ -2782,21 +2752,11 @@
     </section>
     <header class="header">
       <h1 class="brand">WhatsApp</h1>
-      <div class="server-identity" aria-live="polite">
-        <span>Сервер нөмірі</span>
-        <strong id="serverNumber">қосылуда...</strong>
-      </div>
       <div class="header-actions">
         <button class="icon-button" data-action="camera" aria-label="Камера">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M4 7.5h3l1.5-2h5L15 7.5h3A2 2 0 0 1 20 9.5v8A2 2 0 0 1 18 19.5H6a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2Z"/>
             <circle cx="12" cy="13.5" r="3.2"/>
-          </svg>
-        </button>
-        <button class="icon-button notification-button" aria-label="Хабарландыруларды қосу" title="Хабарландыруларды қосу">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9Z"/>
-            <path d="M10 21h4"/>
           </svg>
         </button>
         <button class="icon-button" data-action="more" aria-label="Қосымша мәзір">
@@ -2807,7 +2767,7 @@
 
     <label class="search-wrap" aria-label="Чаттарды іздеу">
       <svg viewBox="0 0 24 24" fill="none" stroke="#9aa0a5" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.6"/><path d="m16 16 5 5"/></svg>
-      <input class="search" type="search" placeholder="Іздеу..." autocomplete="off">
+      <input class="search" type="search" placeholder="Аты немесе нөмір іздеу..." autocomplete="off">
     </label>
 
     <nav class="filters" aria-label="Чат сүзгілері">
@@ -4187,13 +4147,11 @@
     const CHAT_API_BASE = (window.WHATSAPP_CHAT_API || (location.hostname === 'localhost' || location.hostname === '127.0.0.1'
       ? 'http://localhost:8787'
       : 'https://whatsapp-chat-api.jjjjjjjjjjjjjjae.workers.dev')).replace(/\/$/, '');
-    const serverNumber = document.querySelector('#serverNumber');
     const liveUsers = document.querySelector('#liveUsers');
     const liveMessages = document.querySelector('#liveMessages');
     const chatSendHit = document.querySelector('.chat-send-hit');
     const chatPhotoHit = document.querySelector('.chat-photo-hit');
     const chatPhotoInput = document.querySelector('.chat-photo-input');
-    const notificationButton = document.querySelector('.notification-button');
     const toast = document.querySelector('.toast');
     const deviceTokenStorageKey = 'whatsapp-server-device-token-v1';
     const profileStorageKey = 'whatsapp-profile-v1';
@@ -4218,38 +4176,20 @@
       toastTimer = setTimeout(() => toast.classList.remove('show'), duration);
     }
 
-    function updateNotificationButton() {
-      if (!notificationButton) return;
-      const supported = 'Notification' in window;
-      const permission = supported ? Notification.permission : 'unsupported';
-      notificationButton.classList.toggle('enabled', permission === 'granted');
-      notificationButton.classList.toggle('denied', permission === 'denied' || permission === 'unsupported');
-      notificationButton.title = permission === 'granted'
-        ? 'Хабарландыру қосулы'
-        : permission === 'denied'
-          ? 'Хабарландыру браузерде бұғатталған'
-          : 'Хабарландыруларды қосу';
-      notificationButton.setAttribute('aria-label', notificationButton.title);
-    }
-
     async function requestNotificationPermission() {
       if (!('Notification' in window)) {
         showToast('Бұл браузер хабарландыруды қолдамайды');
-        updateNotificationButton();
         return false;
       }
       if (Notification.permission === 'granted') {
         showToast('Хабарландыру қосулы');
-        updateNotificationButton();
         return true;
       }
       if (Notification.permission === 'denied') {
         showToast('Хабарландыру браузер баптауында бұғатталған');
-        updateNotificationButton();
         return false;
       }
       const permission = await Notification.requestPermission();
-      updateNotificationButton();
       showToast(permission === 'granted' ? 'Хабарландыру қосылды' : 'Хабарландыру қосылмады');
       return permission === 'granted';
     }
@@ -4272,9 +4212,6 @@
       }
     }
 
-    notificationButton?.addEventListener('click', () => { void requestNotificationPermission(); });
-    updateNotificationButton();
-
     function getDeviceToken() {
       let token = localStorage.getItem(deviceTokenStorageKey);
       if (!token) {
@@ -4294,8 +4231,7 @@
     }
 
     function showServerError(message) {
-      serverNumber.textContent = 'қосылмады';
-      serverNumber.title = message;
+      showToast(`Серверге қосылмады: ${message}`, 5200);
       liveUsers.replaceChildren();
       chatList.classList.remove('has-live-users');
     }
@@ -4308,24 +4244,31 @@
       return user?.displayName?.trim() || userLabel(user);
     }
 
+    function userPhone(user) {
+      return user?.phone?.trim() || '';
+    }
+
     function refreshLiveUsers() {
       const query = search.value.trim().toLocaleLowerCase();
-      const visibleUsers = realtimeUsers
+      const orderedUsers = realtimeUsers
         .filter(user => user.id !== realtimeUser?.id)
-        .sort((a, b) => Number(b.isOnline) - Number(a.isOnline) || a.number - b.number)
-        .slice(0, 2);
+        .sort((a, b) => Number(b.isOnline) - Number(a.isOnline) || a.number - b.number);
+      const visibleUsers = (query
+        ? orderedUsers.filter(user => `${userDisplayName(user)} ${userPhone(user)}`.toLocaleLowerCase().includes(query))
+        : orderedUsers
+      ).slice(0, 2);
       liveUsers.replaceChildren();
       visibleUsers.forEach(user => {
         const item = document.createElement('article');
         item.className = `chat live-user${user.isOnline ? '' : ' offline'}`;
         item.dataset.userId = user.id;
-        item.dataset.name = `${userDisplayName(user)} ${userLabel(user)} ${user.number}`.toLocaleLowerCase();
-        item.hidden = Boolean(query) && !item.dataset.name.includes(query);
+        item.dataset.name = `${userDisplayName(user)} ${userPhone(user)}`.toLocaleLowerCase();
+        item.hidden = false;
 
         const avatar = document.createElement('img');
         avatar.className = 'avatar';
         avatar.src = 'assets/contact-almas.jpg';
-        avatar.alt = `${userLabel(user)} аватары`;
+        avatar.alt = `${userDisplayName(user)} аватары`;
 
         const main = document.createElement('div');
         main.className = 'chat-main';
@@ -4342,7 +4285,7 @@
         previewRow.className = 'chat-preview-row';
         const preview = document.createElement('span');
         preview.className = 'chat-preview';
-        preview.textContent = `Жеке нөмірі: ${userLabel(user)}`;
+        preview.textContent = `Телефон: ${userPhone(user) || 'нөмір жоқ'}`;
         previewRow.append(preview);
         main.append(titleRow, previewRow);
         item.append(avatar, main);
@@ -4390,10 +4333,20 @@
       requestConversationHistory();
     }
 
+    function isCurrentConversationMessage(message) {
+      return Boolean(selectedRealtimeUserId && realtimeUser &&
+        ((message.from === selectedRealtimeUserId && message.to === realtimeUser.id) ||
+         (message.to === selectedRealtimeUserId && message.from === realtimeUser.id)));
+    }
+
+    function addOptimisticMessage(message) {
+      currentConversation.push({ ...message, pending: true });
+      renderConversation();
+    }
+
     function handleRealtimePayload(payload) {
       if (payload.type === 'ready') {
         realtimeUser = payload.user;
-        serverNumber.textContent = userLabel(realtimeUser);
         realtimeUsers = payload.users || [];
         refreshLiveUsers();
         requestConversationHistory();
@@ -4414,10 +4367,13 @@
         if (message.to === realtimeUser?.id && message.from !== realtimeUser?.id) {
           notifyIncomingMessage(message);
         }
-        const isCurrentConversation = selectedRealtimeUserId &&
-          ((message.from === selectedRealtimeUserId && message.to === realtimeUser?.id) ||
-           (message.to === selectedRealtimeUserId && message.from === realtimeUser?.id));
-        if (isCurrentConversation && !currentConversation.some(item => item.id === message.id)) {
+        if (isCurrentConversationMessage(message)) {
+          const pendingIndex = currentConversation.findIndex(item => item.pending &&
+            item.from === message.from && item.to === message.to && item.kind === message.kind &&
+            (item.kind === 'image' || item.text === message.text));
+          if (pendingIndex >= 0) currentConversation.splice(pendingIndex, 1);
+        }
+        if (isCurrentConversationMessage(message) && !currentConversation.some(item => item.id === message.id)) {
           currentConversation.push(message);
           renderConversation();
         }
@@ -4460,7 +4416,6 @@
         const data = await response.json();
         if (!response.ok || !data.user) throw new Error(data.error || 'Серверге қосылу мүмкін болмады');
         realtimeUser = data.user;
-        serverNumber.textContent = userLabel(realtimeUser);
         const usersResponse = await fetch(`${CHAT_API_BASE}/api/users`);
         const usersData = await usersResponse.json();
         realtimeUsers = usersData.users || [realtimeUser];
@@ -4479,7 +4434,15 @@
 
     function sendRealtimeMessage() {
       const text = sanitizeMessageText(chatMessageInput.value.trim());
-      if (!text || !selectedRealtimeUserId || realtimeSocket?.readyState !== WebSocket.OPEN) return;
+      if (!text || !realtimeUser || !selectedRealtimeUserId || realtimeSocket?.readyState !== WebSocket.OPEN) return;
+      addOptimisticMessage({
+        id: `pending-${crypto.randomUUID()}`,
+        from: realtimeUser.id,
+        to: selectedRealtimeUserId,
+        kind: 'text',
+        text,
+        createdAt: Date.now(),
+      });
       realtimeSocket.send(JSON.stringify({ type: 'message', to: selectedRealtimeUserId, text }));
       chatMessageInput.value = '';
       chatMessageInput.focus();
@@ -4527,9 +4490,20 @@
     async function sendRealtimePhoto() {
       const file = chatPhotoInput.files?.[0];
       chatPhotoInput.value = '';
-      if (!file || !selectedRealtimeUserId || realtimeSocket?.readyState !== WebSocket.OPEN) return;
+      if (!file || !realtimeUser || !selectedRealtimeUserId || realtimeSocket?.readyState !== WebSocket.OPEN) return;
       try {
         const photo = await prepareImageFile(file);
+        addOptimisticMessage({
+          id: `pending-${crypto.randomUUID()}`,
+          from: realtimeUser.id,
+          to: selectedRealtimeUserId,
+          kind: 'image',
+          text: 'Фото',
+          mediaData: photo.data,
+          mediaName: photo.name,
+          mediaType: photo.mimeType,
+          createdAt: Date.now(),
+        });
         realtimeSocket.send(JSON.stringify({ type: 'image', to: selectedRealtimeUserId, ...photo }));
       } catch (error) {
         showToast(error instanceof Error ? error.message : 'Фото жіберілмеді');
