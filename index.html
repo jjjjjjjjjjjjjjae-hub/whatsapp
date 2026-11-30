@@ -178,6 +178,22 @@
 
     .chat-list::-webkit-scrollbar { display: none; }
 
+    .chat-list::before {
+      content: "Контактілер жоқ";
+      position: absolute;
+      top: 7cqw;
+      right: 0;
+      left: 0;
+      color: var(--muted);
+      font-size: 3.2cqw;
+      text-align: center;
+    }
+
+    .chat-list .chat,
+    .chat-list .self-contact-result {
+      display: none !important;
+    }
+
     .chat-list.show-self-contact::before { display: none; }
     .chat-list.show-self-contact .self-contact-result { display: flex !important; }
 
