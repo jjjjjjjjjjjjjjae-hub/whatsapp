@@ -77,6 +77,24 @@
       letter-spacing: -0.14cqw;
     }
 
+    .server-identity {
+      display: flex;
+      flex-direction: column;
+      gap: .45cqw;
+      min-width: 24cqw;
+      margin-left: 2.5cqw;
+      color: var(--muted);
+      font-size: 2.1cqw;
+      line-height: 1;
+    }
+
+    .server-identity strong {
+      color: var(--green);
+      font-size: 2.75cqw;
+      font-weight: 700;
+      letter-spacing: .05cqw;
+    }
+
     .header-actions {
       display: flex;
       align-items: center;
@@ -179,7 +197,7 @@
     .chat-list::-webkit-scrollbar { display: none; }
 
     .chat-list::before {
-      content: "Контактілер жоқ";
+      content: "Қосылған қолданушылар осында көрінеді";
       position: absolute;
       top: 7cqw;
       right: 0;
@@ -193,6 +211,22 @@
     .chat-list .self-contact-result {
       display: none !important;
     }
+
+    .chat-list.has-live-users::before { display: none; }
+
+    .chat-list .chat.live-user {
+      display: flex !important;
+      cursor: pointer;
+    }
+
+    .live-user .avatar {
+      border: .45cqw solid var(--green-dark);
+    }
+
+    .live-user.offline .avatar { opacity: .58; }
+    .live-user .chat-title { font-size: 3.35cqw; }
+    .live-user .chat-preview { color: var(--muted); }
+    .live-user .chat-time { color: var(--muted-2); }
 
     .chat-list.show-self-contact::before { display: none; }
     .chat-list.show-self-contact .self-contact-result { display: flex !important; }
@@ -361,18 +395,83 @@
       right: 18cqw;
       bottom: 1.65cqw;
       left: 13cqw;
-      z-index: 2;
+      z-index: 4;
       height: 10.5cqw;
-      padding: 0 1cqw;
+      padding: 0 2.5cqw;
       border: 0;
       outline: 0;
-      background: transparent;
-      color: transparent;
+      border-radius: 6cqw;
+      background: rgba(37, 42, 46, .97);
+      color: #edf1f3;
       caret-color: #d5dadd;
       font-size: 3.2cqw;
     }
 
-    .chat-message-input::placeholder { color: transparent; }
+    .chat-message-input::placeholder { color: var(--muted); }
+
+    .chat-send-hit {
+      position: absolute;
+      right: 1.7cqw;
+      bottom: 2.55cqw;
+      z-index: 5;
+      display: grid;
+      place-items: center;
+      width: 8.8cqw;
+      height: 8.8cqw;
+      padding: 0;
+      border-radius: 50%;
+      background: var(--green);
+      color: #062316;
+      cursor: pointer;
+    }
+
+    .chat-send-hit svg { width: 4.8cqw; height: 4.8cqw; }
+
+    .live-messages {
+      position: absolute;
+      top: 14cqw;
+      right: 2.7cqw;
+      bottom: 16cqw;
+      left: 2.7cqw;
+      z-index: 3;
+      display: flex;
+      flex-direction: column;
+      gap: 1.6cqw;
+      overflow-y: auto;
+      padding: 2cqw 0;
+      pointer-events: none;
+      scrollbar-width: none;
+    }
+
+    .live-messages::-webkit-scrollbar { display: none; }
+
+    .live-message {
+      max-width: 78%;
+      align-self: flex-start;
+      padding: 2.3cqw 3cqw;
+      border-radius: 1.8cqw 1.8cqw 1.8cqw .4cqw;
+      background: #202c33;
+      color: #edf1f3;
+      font-size: 3.2cqw;
+      line-height: 1.25;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      box-shadow: 0 .5cqw 1.2cqw rgba(0,0,0,.2);
+    }
+
+    .live-message.mine {
+      align-self: flex-end;
+      border-radius: 1.8cqw 1.8cqw .4cqw 1.8cqw;
+      background: #005c4b;
+    }
+
+    .live-message-time {
+      display: block;
+      margin-top: .9cqw;
+      color: rgba(237,241,243,.62);
+      font-size: 2.1cqw;
+      text-align: right;
+    }
 
     .chat-mic-hit {
       right: 0;
@@ -2529,6 +2628,10 @@
   <main class="app" aria-label="WhatsApp чаттар экраны">
     <header class="header">
       <h1 class="brand">WhatsApp</h1>
+      <div class="server-identity" aria-live="polite">
+        <span>Сервер нөмірі</span>
+        <strong id="serverNumber">қосылуда...</strong>
+      </div>
       <div class="header-actions">
         <button class="icon-button" data-action="camera" aria-label="Камера">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -2555,6 +2658,7 @@
     </nav>
 
     <section class="chat-list" aria-label="Чаттар">
+      <div class="live-users" id="liveUsers" aria-live="polite"></div>
       <article class="self-contact-result" data-name="вы сіз">
         <img class="contact-avatar" src="assets/contact-almas.jpg" alt="Өзіңіздің контактіңіздің суреті">
         <div class="contact-copy">
@@ -2634,11 +2738,17 @@
       <img class="chat-contact-avatar" src="assets/avatar-1.jpg" alt="Контакт аватары">
       <span class="chat-contact-name-cover" aria-hidden="true"></span>
       <strong class="chat-contact-name">Айбын</strong>
+      <div class="live-messages" id="liveMessages" aria-live="polite"></div>
       <button class="chat-screen-hit chat-back-hit" data-chat-action="back" aria-label="Чатты жабу"></button>
       <button class="chat-screen-hit chat-video-hit" data-chat-action="video" aria-label="Бейне қоңырау"></button>
       <button class="chat-screen-hit chat-call-hit" data-chat-action="call" aria-label="Қоңырау шалу"></button>
       <button class="chat-screen-hit chat-more-hit" data-chat-action="more" aria-label="Қосымша мәзір"></button>
-      <input class="chat-message-input" type="text" placeholder="Хат" aria-label="Хабарлама жазу" autocomplete="off">
+      <input class="chat-message-input" type="text" placeholder="Хабарлама жазу" aria-label="Хабарлама жазу" autocomplete="off">
+      <button class="chat-send-hit" aria-label="Хабарлама жіберу">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="m4 4 16 8-16 8 3.1-8L4 4Z"/><path d="M7 12h10"/>
+        </svg>
+      </button>
       <button class="chat-screen-hit chat-mic-hit" data-chat-action="mic" aria-label="Дауыс хабарламасы"></button>
     </section>
 
@@ -3898,6 +4008,204 @@
       showSettingsSearchResults(match);
       settingsSearchResult.textContent = `Табылды: ${match.label}`;
     });
+
+    // Small realtime chat layer backed by the Cloudflare Worker.
+    const CHAT_API_BASE = (window.WHATSAPP_CHAT_API || (location.hostname === 'localhost' || location.hostname === '127.0.0.1'
+      ? 'http://localhost:8787'
+      : 'https://whatsapp-chat-api.jjjjjjjjjjjjjjae.workers.dev')).replace(/\/$/, '');
+    const serverNumber = document.querySelector('#serverNumber');
+    const liveUsers = document.querySelector('#liveUsers');
+    const liveMessages = document.querySelector('#liveMessages');
+    const chatSendHit = document.querySelector('.chat-send-hit');
+    const deviceTokenStorageKey = 'whatsapp-server-device-token-v1';
+    let realtimeUser = null;
+    let realtimeUsers = [];
+    let realtimeSocket = null;
+    let selectedRealtimeUserId = null;
+    let reconnectTimer = null;
+    let currentConversation = [];
+
+    function getDeviceToken() {
+      let token = localStorage.getItem(deviceTokenStorageKey);
+      if (!token) {
+        token = crypto.randomUUID();
+        localStorage.setItem(deviceTokenStorageKey, token);
+      }
+      return token;
+    }
+
+    function showServerError(message) {
+      serverNumber.textContent = 'қосылмады';
+      serverNumber.title = message;
+      liveUsers.replaceChildren();
+      chatList.classList.remove('has-live-users');
+    }
+
+    function userLabel(user) {
+      return user?.label || `WA-${user?.number || '??????'}`;
+    }
+
+    function refreshLiveUsers() {
+      const query = search.value.trim().toLocaleLowerCase();
+      const visibleUsers = realtimeUsers.filter(user => user.id !== realtimeUser?.id);
+      liveUsers.replaceChildren();
+      visibleUsers.forEach(user => {
+        const item = document.createElement('article');
+        item.className = `chat live-user${user.isOnline ? '' : ' offline'}`;
+        item.dataset.userId = user.id;
+        item.dataset.name = `${userLabel(user)} ${user.number}`.toLocaleLowerCase();
+        item.hidden = Boolean(query) && !item.dataset.name.includes(query);
+
+        const avatar = document.createElement('img');
+        avatar.className = 'avatar';
+        avatar.src = 'assets/contact-almas.jpg';
+        avatar.alt = `${userLabel(user)} аватары`;
+
+        const main = document.createElement('div');
+        main.className = 'chat-main';
+        const titleRow = document.createElement('div');
+        titleRow.className = 'chat-title-row';
+        const title = document.createElement('strong');
+        title.className = 'chat-title';
+        title.textContent = userLabel(user);
+        const time = document.createElement('time');
+        time.className = 'chat-time';
+        time.textContent = user.isOnline ? 'онлайн' : 'офлайн';
+        titleRow.append(title, time);
+        const previewRow = document.createElement('div');
+        previewRow.className = 'chat-preview-row';
+        const preview = document.createElement('span');
+        preview.className = 'chat-preview';
+        preview.textContent = `Жеке нөмірі: ${user.number}`;
+        previewRow.append(preview);
+        main.append(titleRow, previewRow);
+        item.append(avatar, main);
+        item.addEventListener('click', () => openRealtimeChat(item, user));
+        liveUsers.append(item);
+      });
+      const hasVisibleUser = [...liveUsers.children].some(item => !item.hidden);
+      chatList.classList.toggle('has-live-users', hasVisibleUser);
+    }
+
+    function renderConversation() {
+      liveMessages.replaceChildren();
+      currentConversation.forEach(message => {
+        const bubble = document.createElement('div');
+        bubble.className = `live-message${message.from === realtimeUser?.id ? ' mine' : ''}`;
+        bubble.textContent = message.text;
+        const time = document.createElement('span');
+        time.className = 'live-message-time';
+        time.textContent = new Date(message.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        bubble.append(time);
+        liveMessages.append(bubble);
+      });
+      liveMessages.scrollTop = liveMessages.scrollHeight;
+    }
+
+    function requestConversationHistory() {
+      if (realtimeSocket?.readyState === WebSocket.OPEN && selectedRealtimeUserId) {
+        realtimeSocket.send(JSON.stringify({ type: 'history', to: selectedRealtimeUserId }));
+      }
+    }
+
+    function openRealtimeChat(item, user) {
+      selectedRealtimeUserId = user.id;
+      currentConversation = [];
+      openChatScreen(item);
+      requestConversationHistory();
+    }
+
+    function handleRealtimePayload(payload) {
+      if (payload.type === 'ready') {
+        realtimeUser = payload.user;
+        serverNumber.textContent = userLabel(realtimeUser);
+        realtimeUsers = payload.users || [];
+        refreshLiveUsers();
+        requestConversationHistory();
+        return;
+      }
+      if (payload.type === 'users') {
+        realtimeUsers = payload.users || [];
+        refreshLiveUsers();
+        return;
+      }
+      if (payload.type === 'history' && payload.with === selectedRealtimeUserId) {
+        currentConversation = payload.messages || [];
+        renderConversation();
+        return;
+      }
+      if (payload.type === 'message') {
+        const message = payload.message;
+        const isCurrentConversation = selectedRealtimeUserId &&
+          ((message.from === selectedRealtimeUserId && message.to === realtimeUser?.id) ||
+           (message.to === selectedRealtimeUserId && message.from === realtimeUser?.id));
+        if (isCurrentConversation && !currentConversation.some(item => item.id === message.id)) {
+          currentConversation.push(message);
+          renderConversation();
+        }
+        return;
+      }
+      if (payload.type === 'error') console.warn(payload.message);
+    }
+
+    function connectRealtime() {
+      if (!realtimeUser || realtimeSocket?.readyState === WebSocket.OPEN) return;
+      const wsBase = CHAT_API_BASE.replace(/^http/, 'ws');
+      realtimeSocket = new WebSocket(`${wsBase}/ws?user=${encodeURIComponent(realtimeUser.id)}`);
+      realtimeSocket.addEventListener('open', () => {
+        realtimeSocket.send(JSON.stringify({ type: 'users' }));
+        requestConversationHistory();
+      });
+      realtimeSocket.addEventListener('message', event => {
+        try { handleRealtimePayload(JSON.parse(event.data)); } catch { /* ignore malformed packets */ }
+      });
+      realtimeSocket.addEventListener('close', () => {
+        realtimeSocket = null;
+        if (!reconnectTimer) reconnectTimer = setTimeout(() => {
+          reconnectTimer = null;
+          connectRealtime();
+        }, 1500);
+      });
+    }
+
+    async function registerRealtimeUser() {
+      try {
+        const response = await fetch(`${CHAT_API_BASE}/api/register`, {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ deviceToken: getDeviceToken() }),
+        });
+        const data = await response.json();
+        if (!response.ok || !data.user) throw new Error(data.error || 'Серверге қосылу мүмкін болмады');
+        realtimeUser = data.user;
+        serverNumber.textContent = userLabel(realtimeUser);
+        const usersResponse = await fetch(`${CHAT_API_BASE}/api/users`);
+        const usersData = await usersResponse.json();
+        realtimeUsers = usersData.users || [realtimeUser];
+        refreshLiveUsers();
+        connectRealtime();
+      } catch (error) {
+        showServerError(error instanceof Error ? error.message : 'Серверге қосылу мүмкін болмады');
+      }
+    }
+
+    function sendRealtimeMessage() {
+      const text = chatMessageInput.value.trim();
+      if (!text || !selectedRealtimeUserId || realtimeSocket?.readyState !== WebSocket.OPEN) return;
+      realtimeSocket.send(JSON.stringify({ type: 'message', to: selectedRealtimeUserId, text }));
+      chatMessageInput.value = '';
+      chatMessageInput.focus();
+    }
+
+    search.addEventListener('input', refreshLiveUsers);
+    chatMessageInput.addEventListener('keydown', event => {
+      if (event.key === 'Enter' && !event.shiftKey) {
+        event.preventDefault();
+        sendRealtimeMessage();
+      }
+    });
+    chatSendHit.addEventListener('click', sendRealtimeMessage);
+    void registerRealtimeUser();
   </script>
 </body>
 </html>
