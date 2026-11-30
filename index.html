@@ -61,6 +61,100 @@
       isolation: isolate;
     }
 
+    .registration-screen {
+      position: absolute;
+      inset: 0;
+      z-index: 80;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 8cqw;
+      background: radial-gradient(circle at 50% 18%, rgba(22,212,119,.18), transparent 34%), var(--bg);
+    }
+
+    .registration-screen.hidden { display: none; }
+
+    .registration-logo {
+      display: grid;
+      place-items: center;
+      width: 20cqw;
+      height: 20cqw;
+      margin: 0 auto 6cqw;
+      border: .35cqw solid rgba(22,212,119,.55);
+      border-radius: 50%;
+      background: rgba(22,212,119,.12);
+      color: var(--green);
+      font-size: 10cqw;
+      font-weight: 700;
+    }
+
+    .registration-title {
+      margin: 0;
+      color: var(--primary);
+      font-size: 6.2cqw;
+      text-align: center;
+    }
+
+    .registration-subtitle {
+      margin: 2.4cqw auto 7cqw;
+      max-width: 75cqw;
+      color: var(--muted);
+      font-size: 3.35cqw;
+      line-height: 1.45;
+      text-align: center;
+    }
+
+    .registration-form {
+      display: grid;
+      gap: 3.2cqw;
+    }
+
+    .registration-label {
+      display: grid;
+      gap: 1.4cqw;
+      color: var(--muted);
+      font-size: 2.8cqw;
+    }
+
+    .registration-input {
+      width: 100%;
+      height: 13cqw;
+      padding: 0 4cqw;
+      border: .25cqw solid var(--chip-border);
+      border-radius: 3.5cqw;
+      outline: 0;
+      background: var(--search);
+      color: var(--primary);
+      font-size: 3.7cqw;
+    }
+
+    .registration-input:focus {
+      border-color: var(--green);
+      box-shadow: 0 0 0 .4cqw rgba(22,212,119,.16);
+    }
+
+    .registration-error {
+      min-height: 4cqw;
+      margin: 0;
+      color: #ff8d78;
+      font-size: 2.7cqw;
+      line-height: 1.35;
+      text-align: center;
+    }
+
+    .registration-submit {
+      width: 100%;
+      height: 13cqw;
+      border-radius: 3.5cqw;
+      background: var(--green);
+      color: #062316;
+      font-size: 3.8cqw;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .registration-submit:disabled { opacity: .55; cursor: wait; }
+
     .header {
       position: relative;
       z-index: 10;
@@ -2671,6 +2765,21 @@
 </head>
 <body>
   <main class="app" aria-label="WhatsApp чаттар экраны">
+    <section class="registration-screen" id="registrationScreen" aria-labelledby="registrationTitle">
+      <div class="registration-logo" aria-hidden="true">W</div>
+      <h2 class="registration-title" id="registrationTitle">WhatsApp-қа тіркелу</h2>
+      <p class="registration-subtitle">Чатқа қосылу үшін аты-жөніңіз бен телефон нөміріңізді енгізіңіз.</p>
+      <form class="registration-form" id="registrationForm">
+        <label class="registration-label" for="registrationName">Аты-жөніңіз
+          <input class="registration-input" id="registrationName" type="text" maxlength="80" placeholder="Мысалы: Айбек" autocomplete="name" required>
+        </label>
+        <label class="registration-label" for="registrationPhone">Телефон нөмірі
+          <input class="registration-input" id="registrationPhone" type="tel" maxlength="24" placeholder="+7 700 000 00 00" autocomplete="tel" required>
+        </label>
+        <p class="registration-error" id="registrationError" role="alert"></p>
+        <button class="registration-submit" id="registrationSubmit" type="submit">Тіркелу</button>
+      </form>
+    </section>
     <header class="header">
       <h1 class="brand">WhatsApp</h1>
       <div class="server-identity" aria-live="polite">
@@ -3224,6 +3333,12 @@
 
   <script>
     const search = document.querySelector('.search');
+    const registrationScreen = document.querySelector('#registrationScreen');
+    const registrationForm = document.querySelector('#registrationForm');
+    const registrationName = document.querySelector('#registrationName');
+    const registrationPhone = document.querySelector('#registrationPhone');
+    const registrationError = document.querySelector('#registrationError');
+    const registrationSubmit = document.querySelector('#registrationSubmit');
     const chatList = document.querySelector('.chat-list');
     const chats = [...document.querySelectorAll('.chat')];
     const selfContactResult = document.querySelector('.self-contact-result');
@@ -4081,6 +4196,7 @@
     const notificationButton = document.querySelector('.notification-button');
     const toast = document.querySelector('.toast');
     const deviceTokenStorageKey = 'whatsapp-server-device-token-v1';
+    const profileStorageKey = 'whatsapp-profile-v1';
     let realtimeUser = null;
     let realtimeUsers = [];
     let realtimeSocket = null;
@@ -4140,7 +4256,7 @@
 
     function notifyIncomingMessage(message) {
       const sender = realtimeUsers.find(user => user.id === message.from);
-      const senderName = userLabel(sender) || 'Жаңа хабарлама';
+      const senderName = userDisplayName(sender) || 'Жаңа хабарлама';
       showToast(`${senderName}: ${message.text}`);
       if ('Notification' in window && Notification.permission === 'granted') {
         const notification = new Notification(senderName, {
@@ -4168,6 +4284,15 @@
       return token;
     }
 
+    function getStoredProfile() {
+      try {
+        const profile = JSON.parse(localStorage.getItem(profileStorageKey) || 'null');
+        return profile?.displayName && profile?.phone ? profile : null;
+      } catch {
+        return null;
+      }
+    }
+
     function showServerError(message) {
       serverNumber.textContent = 'қосылмады';
       serverNumber.title = message;
@@ -4177,6 +4302,10 @@
 
     function userLabel(user) {
       return user?.label || `WA-${user?.number || '??????'}`;
+    }
+
+    function userDisplayName(user) {
+      return user?.displayName?.trim() || userLabel(user);
     }
 
     function refreshLiveUsers() {
@@ -4190,7 +4319,7 @@
         const item = document.createElement('article');
         item.className = `chat live-user${user.isOnline ? '' : ' offline'}`;
         item.dataset.userId = user.id;
-        item.dataset.name = `${userLabel(user)} ${user.number}`.toLocaleLowerCase();
+        item.dataset.name = `${userDisplayName(user)} ${userLabel(user)} ${user.number}`.toLocaleLowerCase();
         item.hidden = Boolean(query) && !item.dataset.name.includes(query);
 
         const avatar = document.createElement('img');
@@ -4204,7 +4333,7 @@
         titleRow.className = 'chat-title-row';
         const title = document.createElement('strong');
         title.className = 'chat-title';
-        title.textContent = userLabel(user);
+        title.textContent = userDisplayName(user);
         const time = document.createElement('time');
         time.className = 'chat-time';
         time.textContent = user.isOnline ? 'онлайн' : 'офлайн';
@@ -4213,7 +4342,7 @@
         previewRow.className = 'chat-preview-row';
         const preview = document.createElement('span');
         preview.className = 'chat-preview';
-        preview.textContent = `Жеке нөмірі: ${user.number}`;
+        preview.textContent = `Жеке нөмірі: ${userLabel(user)}`;
         previewRow.append(preview);
         main.append(titleRow, previewRow);
         item.append(avatar, main);
@@ -4317,12 +4446,16 @@
       });
     }
 
-    async function registerRealtimeUser() {
+    async function registerRealtimeUser(profile) {
       try {
         const response = await fetch(`${CHAT_API_BASE}/api/register`, {
           method: 'POST',
           headers: { 'content-type': 'application/json' },
-          body: JSON.stringify({ deviceToken: getDeviceToken() }),
+          body: JSON.stringify({
+            deviceToken: getDeviceToken(),
+            displayName: profile?.displayName || '',
+            phone: profile?.phone || '',
+          }),
         });
         const data = await response.json();
         if (!response.ok || !data.user) throw new Error(data.error || 'Серверге қосылу мүмкін болмады');
@@ -4337,8 +4470,10 @@
           showToast('Келген хабарды көру үшін 🔔 батырмасын басыңыз', 5200);
           setTimeout(() => { void requestNotificationPermission(); }, 900);
         }
+        return true;
       } catch (error) {
         showServerError(error instanceof Error ? error.message : 'Серверге қосылу мүмкін болмады');
+        return false;
       }
     }
 
@@ -4411,7 +4546,42 @@
     chatSendHit.addEventListener('click', sendRealtimeMessage);
     chatPhotoHit.addEventListener('click', () => chatPhotoInput.click());
     chatPhotoInput.addEventListener('change', () => { void sendRealtimePhoto(); });
-    void registerRealtimeUser();
+
+    registrationForm.addEventListener('submit', async event => {
+      event.preventDefault();
+      const displayName = registrationName.value.trim();
+      const phone = registrationPhone.value.trim();
+      const phoneDigits = phone.replace(/\D/g, '');
+      registrationError.textContent = '';
+      if (displayName.length < 2) {
+        registrationError.textContent = 'Аты-жөніңізді жазыңыз';
+        registrationName.focus();
+        return;
+      }
+      if (phoneDigits.length < 7) {
+        registrationError.textContent = 'Телефон нөмірін дұрыс енгізіңіз';
+        registrationPhone.focus();
+        return;
+      }
+      const profile = { displayName, phone };
+      registrationSubmit.disabled = true;
+      registrationSubmit.textContent = 'Тіркелуде...';
+      const registered = await registerRealtimeUser(profile);
+      if (registered) {
+        localStorage.setItem(profileStorageKey, JSON.stringify(profile));
+        registrationScreen.classList.add('hidden');
+      } else {
+        registrationError.textContent = 'Тіркелу сәтсіз аяқталды. Қайта көріңіз.';
+      }
+      registrationSubmit.disabled = false;
+      registrationSubmit.textContent = 'Тіркелу';
+    });
+
+    const storedProfile = getStoredProfile();
+    if (storedProfile) {
+      registrationScreen.classList.add('hidden');
+      void registerRealtimeUser(storedProfile);
+    }
   </script>
 </body>
 </html>

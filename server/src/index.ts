@@ -4,8 +4,24 @@ type User = {
   id: string;
   number: number;
   label: string;
+  displayName?: string;
+  phone?: string;
   createdAt: number;
   isOnline?: boolean;
+};
+
+type UserRow = {
+  id: string;
+  number: number;
+  label: string;
+  display_name: string | null;
+  phone: string | null;
+  created_at: number;
+};
+
+type RegistrationProfile = {
+  displayName?: string;
+  phone?: string;
 };
 
 type ChatMessage = {
@@ -64,9 +80,17 @@ export class ChatRoom extends DurableObject<Env> {
           id TEXT PRIMARY KEY,
           number INTEGER UNIQUE NOT NULL,
           label TEXT NOT NULL,
+          display_name TEXT,
+          phone TEXT,
           created_at INTEGER NOT NULL
         )
       `);
+      for (const statement of [
+        "ALTER TABLE users ADD COLUMN display_name TEXT",
+        "ALTER TABLE users ADD COLUMN phone TEXT",
+      ]) {
+        try { this.ctx.storage.sql.exec(statement); } catch { /* column already exists */ }
+      }
       this.ctx.storage.sql.exec(`
         CREATE TABLE IF NOT EXISTS messages (
           id TEXT PRIMARY KEY,
@@ -90,18 +114,31 @@ export class ChatRoom extends DurableObject<Env> {
     });
   }
 
-  register(deviceToken: string): User {
+  register(deviceToken: string, profile: RegistrationProfile = {}): User {
     const token = deviceToken.trim();
     if (!token || token.length > 160) throw new Error("Құрылғы кілті жарамсыз");
 
     const existing = this.ctx.storage.sql
-      .exec<{ id: string; number: number; label: string; created_at: number }>(
-        "SELECT id, number, label, created_at FROM users WHERE id = ?",
+      .exec<UserRow>(
+        "SELECT id, number, label, display_name, phone, created_at FROM users WHERE id = ?",
         token,
       )
       .toArray()[0];
 
-    if (existing) return this.toUser(existing);
+    if (existing) {
+      const displayName = profile.displayName?.trim().slice(0, 80) || existing.display_name || null;
+      const phone = profile.phone?.trim().slice(0, 24) || existing.phone || null;
+      if (displayName !== existing.display_name || phone !== existing.phone) {
+        this.ctx.storage.sql.exec(
+          "UPDATE users SET display_name = ?, phone = ? WHERE id = ?",
+          displayName,
+          phone,
+          token,
+        );
+        return this.toUser({ ...existing, display_name: displayName, phone });
+      }
+      return this.toUser(existing);
+    }
 
     const maxNumber = this.ctx.storage.sql
       .exec<{ max_number: number | null }>("SELECT MAX(number) AS max_number FROM users")
@@ -111,14 +148,24 @@ export class ChatRoom extends DurableObject<Env> {
     const createdAt = Date.now();
 
     this.ctx.storage.sql.exec(
-      "INSERT INTO users (id, number, label, created_at) VALUES (?, ?, ?, ?)",
+      "INSERT INTO users (id, number, label, display_name, phone, created_at) VALUES (?, ?, ?, ?, ?, ?)",
       token,
       number,
       label,
+      profile.displayName?.trim().slice(0, 80) || null,
+      profile.phone?.trim().slice(0, 24) || null,
       createdAt,
     );
 
-    return { id: token, number, label, createdAt, isOnline: false };
+    return {
+      id: token,
+      number,
+      label,
+      displayName: profile.displayName?.trim().slice(0, 80) || undefined,
+      phone: profile.phone?.trim().slice(0, 24) || undefined,
+      createdAt,
+      isOnline: false,
+    };
   }
 
   listUsers(): User[] {
@@ -129,8 +176,8 @@ export class ChatRoom extends DurableObject<Env> {
         .filter((id): id is string => Boolean(id)),
     );
     const rows = this.ctx.storage.sql
-      .exec<{ id: string; number: number; label: string; created_at: number }>(
-        "SELECT id, number, label, created_at FROM users ORDER BY number ASC",
+      .exec<UserRow>(
+        "SELECT id, number, label, display_name, phone, created_at FROM users ORDER BY number ASC",
       )
       .toArray();
     return rows.map((row) => ({ ...this.toUser(row), isOnline: online.has(row.id) }));
@@ -261,16 +308,23 @@ export class ChatRoom extends DurableObject<Env> {
 
   private userById(id: string): User | null {
     const row = this.ctx.storage.sql
-      .exec<{ id: string; number: number; label: string; created_at: number }>(
-        "SELECT id, number, label, created_at FROM users WHERE id = ?",
+      .exec<UserRow>(
+        "SELECT id, number, label, display_name, phone, created_at FROM users WHERE id = ?",
         id,
       )
       .toArray()[0];
     return row ? this.toUser(row) : null;
   }
 
-  private toUser(row: { id: string; number: number; label: string; created_at: number }): User {
-    return { id: row.id, number: row.number, label: row.label, createdAt: row.created_at };
+  private toUser(row: UserRow): User {
+    return {
+      id: row.id,
+      number: row.number,
+      label: row.label,
+      displayName: row.display_name || undefined,
+      phone: row.phone || undefined,
+      createdAt: row.created_at,
+    };
   }
 
   private toMessage(row: {
@@ -320,9 +374,16 @@ export default {
 
     const stub = room(env);
     if (url.pathname === "/api/register" && request.method === "POST") {
-      const body = (await request.json().catch(() => ({}))) as { deviceToken?: string };
+      const body = (await request.json().catch(() => ({}))) as {
+        deviceToken?: string;
+        displayName?: string;
+        phone?: string;
+      };
       try {
-        const user = await stub.register(body.deviceToken || tokenFrom(request));
+        const user = await stub.register(body.deviceToken || tokenFrom(request), {
+          displayName: body.displayName,
+          phone: body.phone,
+        });
         return json({ user });
       } catch (error) {
         return json({ error: error instanceof Error ? error.message : "Тіркелу сәтсіз аяқталды" }, { status: 400 });
