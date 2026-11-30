@@ -4138,7 +4138,10 @@
 
     function refreshLiveUsers() {
       const query = search.value.trim().toLocaleLowerCase();
-      const visibleUsers = realtimeUsers.filter(user => user.id !== realtimeUser?.id);
+      const visibleUsers = realtimeUsers
+        .filter(user => user.id !== realtimeUser?.id)
+        .sort((a, b) => Number(b.isOnline) - Number(a.isOnline) || a.number - b.number)
+        .slice(0, 2);
       liveUsers.replaceChildren();
       visibleUsers.forEach(user => {
         const item = document.createElement('article');
