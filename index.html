@@ -1,0 +1,3903 @@
+<!doctype html>
+<html lang="kk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>WhatsApp — чаттар</title>
+  <style>
+    :root {
+      --bg: #091015;
+      --panel: #0b1014;
+      --search: #252a2e;
+      --chip: #090e12;
+      --chip-border: #20272c;
+      --primary: #f1f3f4;
+      --muted: #8d9399;
+      --muted-2: #687178;
+      --green: #16d477;
+      --green-dark: #0e6b43;
+      --orange: #ff6842;
+      --pink: #e75a9a;
+      --divider: #11171b;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body { margin: 0; min-height: 100%; }
+
+    body {
+      min-height: 100svh;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      background: #030608;
+      color: var(--primary);
+      font-family: Arial, Helvetica, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input { font: inherit; }
+    button { border: 0; color: inherit; }
+
+    button,
+    .filter,
+    .chat {
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    button:active:not(:disabled),
+    .filter:active,
+    .chat:active {
+      transform: scale(.97);
+    }
+
+    .app {
+      position: relative;
+      width: min(100vw, 49.315svh);
+      aspect-ratio: 720 / 1460;
+      overflow: hidden;
+      background: var(--bg);
+      container-type: inline-size;
+      isolation: isolate;
+    }
+
+    .header {
+      position: relative;
+      z-index: 10;
+      height: 13.3cqw;
+      display: flex;
+      align-items: center;
+      padding: 0 3.55cqw;
+    }
+
+    .brand {
+      margin: 0;
+      font-size: 5.1cqw;
+      font-weight: 700;
+      letter-spacing: -0.14cqw;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 4.8cqw;
+      margin-left: auto;
+    }
+
+    .icon-button,
+    .nav-button,
+    .float-button {
+      display: grid;
+      place-items: center;
+      padding: 0;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    .icon-button { width: 7cqw; height: 7cqw; }
+    .icon-button svg { width: 5.1cqw; height: 5.1cqw; }
+    .menu-dots { width: 1.4cqw; height: 5.4cqw; }
+
+    .search-wrap {
+      position: relative;
+      display: block;
+      height: 11.4cqw;
+      margin: 1.9cqw 2.8cqw 0;
+    }
+
+    .search-wrap svg {
+      position: absolute;
+      z-index: 1;
+      top: 50%;
+      left: 5.8cqw;
+      width: 4.5cqw;
+      height: 4.5cqw;
+      transform: translateY(-50%);
+      pointer-events: none;
+    }
+
+    .search {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      outline: 0;
+      border-radius: 7cqw;
+      padding: 0 5.5cqw 0 13.2cqw;
+      background: var(--search);
+      color: var(--primary);
+      font-size: 3.15cqw;
+      caret-color: var(--green);
+    }
+
+    .search::placeholder { color: #92979d; opacity: 1; }
+
+    .filters {
+      display: flex;
+      gap: 1.7cqw;
+      margin: 7.85cqw 3.8cqw 0;
+      overflow: hidden;
+      scrollbar-width: none;
+    }
+
+    .filters::-webkit-scrollbar { display: none; }
+
+    .filter {
+      flex: 0 0 auto;
+      height: 7.55cqw;
+      padding: 0 3.2cqw;
+      border: 0.28cqw solid var(--chip-border);
+      border-radius: 7cqw;
+      background: var(--chip);
+      color: #9ba0a5;
+      font-size: 2.72cqw;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: transform .18s ease, background .18s ease, border-color .18s ease;
+    }
+
+    .filter:hover { transform: translateY(-.2cqw); }
+
+    .filter.active {
+      border-color: #42484d;
+      background: var(--search);
+      color: #f0f1f2;
+    }
+
+    .chat-list {
+      position: absolute;
+      top: 47.5cqw;
+      right: 0;
+      bottom: 16.53cqw;
+      left: 0;
+      margin-top: 0;
+      overflow-y: auto;
+      padding-bottom: 16.85cqw;
+      scrollbar-width: none;
+    }
+
+    .chat-list::-webkit-scrollbar { display: none; }
+
+    .chat-list::before {
+      content: "Контактілер жоқ";
+      position: absolute;
+      top: 7cqw;
+      right: 0;
+      left: 0;
+      color: var(--muted);
+      font-size: 3.2cqw;
+      text-align: center;
+    }
+
+    .chat-list .chat,
+    .chat-list .self-contact-result {
+      display: none !important;
+    }
+
+    .chat-list.show-self-contact::before { display: none; }
+    .chat-list.show-self-contact .self-contact-result { display: flex !important; }
+
+    .self-contact-result {
+      display: none;
+      align-items: center;
+      min-height: 16.85cqw;
+      padding: 0 3.1cqw;
+      cursor: pointer;
+    }
+
+    .self-contact-result.show { display: flex; }
+
+    .self-contact-result .contact-avatar {
+      width: 11.7cqw;
+      height: 11.7cqw;
+    }
+
+    .self-contact-result .contact-copy { margin-left: 2.65cqw; }
+
+    .self-contact-result .contact-name {
+      color: var(--primary);
+      font-size: 3.35cqw;
+      font-weight: 700;
+    }
+
+    .self-contact-result .contact-subtitle {
+      margin-top: 1.5cqw;
+      color: var(--muted);
+      font-size: 2.72cqw;
+    }
+
+    .chat {
+      display: flex;
+      align-items: center;
+      min-height: 16.85cqw;
+      padding: 0 3.1cqw;
+      transition: background .18s ease, opacity .18s ease, transform .18s ease;
+      animation: chat-in .42s cubic-bezier(.22,.9,.32,1) both;
+    }
+
+    .chat.hidden { display: none; }
+    .chat:hover { background: rgba(255,255,255,.035); }
+
+    .chat:nth-child(2) { animation-delay: .03s; }
+    .chat:nth-child(3) { animation-delay: .06s; }
+    .chat:nth-child(4) { animation-delay: .09s; }
+    .chat:nth-child(5) { animation-delay: .12s; }
+    .chat:nth-child(6) { animation-delay: .15s; }
+    .chat:nth-child(7) { animation-delay: .18s; }
+    .chat:nth-child(8) { animation-delay: .21s; }
+    .chat:nth-child(9) { animation-delay: .24s; }
+    .chat:nth-child(10) { animation-delay: .27s; }
+
+    .chat-screen {
+      position: absolute;
+      inset: 0;
+      z-index: 80;
+      display: none;
+      overflow: hidden;
+      background: #090f13;
+    }
+
+    .chat-screen.active {
+      display: block;
+      animation: screen-in .28s cubic-bezier(.22,.9,.32,1) both;
+    }
+
+    .chat-reference-image {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: fill;
+      user-select: none;
+      -webkit-user-drag: none;
+    }
+
+    .chat-contact-name-cover {
+      position: absolute;
+      top: 4.6cqw;
+      left: 22cqw;
+      z-index: 1;
+      width: 48cqw;
+      height: 7.8cqw;
+      background: #080f14;
+    }
+
+    .chat-contact-avatar-cover {
+      position: absolute;
+      top: 3cqw;
+      left: 11.7cqw;
+      z-index: 1;
+      width: 10.3cqw;
+      height: 10.3cqw;
+      border-radius: 50%;
+      background: #080f14;
+    }
+
+    .chat-contact-avatar {
+      position: absolute;
+      top: 3.65cqw;
+      left: 12.5cqw;
+      z-index: 2;
+      width: 8.55cqw;
+      height: 8.55cqw;
+      border-radius: 50%;
+      object-fit: cover;
+    }
+
+    .chat-contact-name {
+      position: absolute;
+      top: 5cqw;
+      left: 23.7cqw;
+      z-index: 2;
+      max-width: 44cqw;
+      overflow: hidden;
+      color: #edf1f3;
+      font-size: 3.35cqw;
+      font-weight: 400;
+      line-height: 1.2;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      pointer-events: none;
+    }
+
+    .chat-screen-hit {
+      position: absolute;
+      display: block;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    .chat-back-hit {
+      top: 0;
+      left: 0;
+      width: 15cqw;
+      height: 10cqw;
+    }
+
+    .chat-video-hit {
+      top: 0;
+      right: 22cqw;
+      width: 13cqw;
+      height: 10cqw;
+    }
+
+    .chat-call-hit {
+      top: 0;
+      right: 11cqw;
+      width: 11cqw;
+      height: 10cqw;
+    }
+
+    .chat-more-hit {
+      top: 0;
+      right: 0;
+      width: 9cqw;
+      height: 10cqw;
+    }
+
+    .chat-message-input {
+      position: absolute;
+      right: 18cqw;
+      bottom: 1.65cqw;
+      left: 13cqw;
+      z-index: 2;
+      height: 10.5cqw;
+      padding: 0 1cqw;
+      border: 0;
+      outline: 0;
+      background: transparent;
+      color: transparent;
+      caret-color: #d5dadd;
+      font-size: 3.2cqw;
+    }
+
+    .chat-message-input::placeholder { color: transparent; }
+
+    .chat-mic-hit {
+      right: 0;
+      bottom: 0;
+      width: 17cqw;
+      height: 14.5cqw;
+    }
+
+    .avatar {
+      width: 11.7cqw;
+      height: 11.7cqw;
+      flex: 0 0 auto;
+      border-radius: 50%;
+      object-fit: cover;
+      background: #263038;
+    }
+
+    .chat:nth-child(7) .avatar { border: .45cqw solid #00d66c; }
+
+    .chat-main {
+      min-width: 0;
+      flex: 1;
+      margin-left: 2.65cqw;
+    }
+
+    .chat-title-row,
+    .chat-preview-row {
+      display: flex;
+      align-items: center;
+      min-width: 0;
+    }
+
+    .chat-title {
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-size: 3.35cqw;
+      font-weight: 700;
+      letter-spacing: -.04cqw;
+    }
+
+    .chat-time {
+      flex: 0 0 auto;
+      margin-left: 2cqw;
+      color: var(--muted);
+      font-size: 2.25cqw;
+      font-weight: 600;
+    }
+
+    .chat-preview-row { margin-top: 1.5cqw; }
+
+    .chat-preview {
+      min-width: 0;
+      flex: 1;
+      overflow: hidden;
+      color: var(--muted);
+      font-size: 2.72cqw;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+
+    .chat-preview svg,
+    .chat-preview .checks {
+      display: inline-block;
+      vertical-align: -0.6cqw;
+      margin-right: .9cqw;
+    }
+
+    .checks { color: var(--muted); font-size: 3.2cqw; letter-spacing: -1.1cqw; }
+
+    .badge {
+      display: grid;
+      place-items: center;
+      min-width: 5.2cqw;
+      height: 5.2cqw;
+      margin-left: 2cqw;
+      border-radius: 50%;
+      background: var(--green);
+      color: #07130d;
+      font-size: 2.2cqw;
+      font-weight: 700;
+    }
+
+    .bottom-nav {
+      position: absolute;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      z-index: 5;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      height: 16.53cqw;
+      padding: 0;
+      background: var(--bg);
+      border-top: .18cqw solid var(--divider);
+    }
+
+    .nav-button {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 1.05cqw;
+      width: 100%;
+      min-width: 0;
+      color: var(--muted);
+      font-size: 2.95cqw;
+      cursor: pointer;
+    }
+
+    .nav-button svg,
+    .nav-button span {
+      position: relative;
+      z-index: 1;
+      opacity: 1;
+    }
+
+    .nav-button svg { width: 5.7cqw; height: 5.7cqw; }
+
+    .nav-button.active { color: var(--primary); }
+
+    .nav-button.active::before {
+      content: "";
+      position: absolute;
+      top: 1.4cqw;
+      width: 13cqw;
+      height: 7.4cqw;
+      border-radius: 5cqw;
+      background: #2b3034;
+    }
+
+    .float-button {
+      position: absolute;
+      right: 3.8cqw;
+      bottom: 39.6cqw;
+      z-index: 8;
+      border-radius: 5.6cqw;
+      box-shadow: 0 8px 16px rgba(0,0,0,.25);
+    }
+
+    .float-button.plus {
+      right: 3.7cqw;
+      bottom: 21.7cqw;
+      z-index: 12;
+      width: 13.3cqw;
+      height: 13.3cqw;
+      border-radius: 5.8cqw;
+      background: #fbfbfb;
+      color: #071016;
+    }
+
+    .float-button svg { width: 5.9cqw; height: 5.9cqw; }
+    .float-button.plus svg { width: 6.9cqw; height: 6.9cqw; }
+
+    .toast {
+      position: absolute;
+      right: 17.2cqw;
+      bottom: 8.7cqw;
+      z-index: 9;
+      max-width: 55cqw;
+      padding: 2.1cqw 3cqw;
+      border-radius: 2.3cqw;
+      background: #2b3338;
+      color: #e7eaec;
+      font-size: 2.35cqw;
+      opacity: 0;
+      transform: translateY(1cqw);
+      pointer-events: none;
+      transition: opacity .2s ease, transform .2s ease;
+    }
+
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    .contacts-screen {
+      position: absolute;
+      inset: 0;
+      z-index: 20;
+      display: none;
+      overflow: hidden;
+      background: var(--bg);
+    }
+
+    .contacts-screen.active {
+      display: block;
+      animation: screen-in .34s cubic-bezier(.22,.9,.32,1) both;
+    }
+
+    .contacts-reference {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: fill;
+      user-select: none;
+      -webkit-user-drag: none;
+    }
+
+    .contact-hit {
+      position: absolute;
+      display: block;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    .contact-back {
+      top: 0;
+      left: 0;
+      width: 16cqw;
+      height: 10cqw;
+    }
+
+    .contact-search {
+      top: 0;
+      right: 9.8cqw;
+      width: 12cqw;
+      height: 10cqw;
+    }
+
+    .contact-menu {
+      top: 0;
+      right: 0;
+      width: 8cqw;
+      height: 10cqw;
+    }
+
+    .contact-unavailable-event-hit,
+    .contact-unavailable-broadcast-hit,
+    .contact-new-contact-hit {
+      right: 0;
+      left: 0;
+      z-index: 3;
+      height: 16cqw;
+    }
+
+    .contact-unavailable-event-hit { top: 45cqw; }
+    .contact-unavailable-broadcast-hit { top: 61cqw; }
+    .contact-new-contact-hit { top: 29cqw; }
+
+    .contacts-unavailable-screen {
+      position: absolute;
+      inset: 0;
+      z-index: 30;
+      display: none;
+      overflow: hidden;
+      background: #050608 url("assets/call-unavailable.jpg?contact-unavailable=v1") center / 100% 100% no-repeat;
+    }
+
+    .contacts-screen.unavailable .contacts-unavailable-screen { display: block; }
+    .contacts-screen.unavailable .contacts-reference,
+    .contacts-screen.unavailable .contact-count-cover,
+    .contacts-screen.unavailable .contact-search-input,
+    .contacts-screen.unavailable .contact-back,
+    .contacts-screen.unavailable .contact-search,
+    .contacts-screen.unavailable .contact-menu,
+    .contacts-screen.unavailable .contact-unavailable-event-hit,
+    .contacts-screen.unavailable .contact-unavailable-broadcast-hit,
+    .contacts-screen.unavailable .contacts-list-overlay {
+      visibility: hidden;
+    }
+
+    .contacts-new-contact-screen {
+      position: absolute;
+      inset: 0;
+      z-index: 31;
+      display: none;
+      overflow: hidden;
+      background: #090e12 url("assets/new-contact.jpg?new-contact=v1") center / 100% 100% no-repeat;
+    }
+
+    .contacts-screen.new-contact .contacts-new-contact-screen { display: block; }
+    .contacts-screen.new-contact .contacts-reference,
+    .contacts-screen.new-contact .contact-count-cover,
+    .contacts-screen.new-contact .contact-search-input,
+    .contacts-screen.new-contact .contact-back,
+    .contacts-screen.new-contact .contact-search,
+    .contacts-screen.new-contact .contact-menu,
+    .contacts-screen.new-contact .contact-unavailable-event-hit,
+    .contacts-screen.new-contact .contact-unavailable-broadcast-hit,
+    .contacts-screen.new-contact .contact-new-contact-hit,
+    .contacts-screen.new-contact .contacts-list-overlay,
+    .contacts-screen.new-contact .contacts-unavailable-screen {
+      visibility: hidden;
+    }
+
+    .contacts-new-contact-back {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 16cqw;
+      height: 13cqw;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    .contacts-new-contact-input,
+    .contacts-new-contact-phone {
+      position: absolute;
+      z-index: 2;
+      height: 12.5cqw;
+      padding: 0 3.6cqw;
+      border: 0;
+      outline: 0;
+      border-radius: 2.8cqw;
+      background: #090e12;
+      box-shadow: inset 0 0 0 .18cqw #7d858b;
+      color: #f1f3f4;
+      caret-color: #1bd66b;
+      font: inherit;
+      font-size: 4.5cqw;
+    }
+
+    .contacts-new-contact-input::placeholder,
+    .contacts-new-contact-phone::placeholder {
+      color: #92989d;
+      opacity: 1;
+    }
+
+    .contacts-new-contact-first { top: 18.9cqw; right: 5.5cqw; left: 14.2cqw; }
+    .contacts-new-contact-last { top: 38.6cqw; right: 5.5cqw; left: 14.2cqw; }
+    .contacts-new-contact-username { top: 58.1cqw; right: 5.5cqw; left: 14.2cqw; }
+    .contacts-new-contact-phone { top: 77.7cqw; right: 5.5cqw; left: 46.7cqw; }
+
+    .contacts-new-contact-save {
+      position: absolute;
+      right: 7cqw;
+      bottom: 2cqw;
+      left: 7cqw;
+      z-index: 2;
+      height: 9.5cqw;
+      padding: 0;
+      border: 0;
+      border-radius: 6cqw;
+      background: transparent;
+      color: transparent;
+      font: inherit;
+      font-size: 4.2cqw;
+      font-weight: 600;
+      cursor: not-allowed;
+    }
+
+    .contacts-new-contact-screen.ready .contacts-new-contact-save {
+      background: #00a884;
+      color: #fff;
+      cursor: pointer;
+    }
+
+    .contacts-new-contact-error {
+      position: absolute;
+      top: 91.8cqw;
+      right: 8cqw;
+      left: 8cqw;
+      z-index: 2;
+      color: #ff7b72;
+      font-size: 3cqw;
+      text-align: center;
+    }
+
+    .contacts-unavailable-back {
+      position: absolute;
+      top: 0;
+      left: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 16cqw;
+      height: 13cqw;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      color: #f1f3f4;
+      cursor: pointer;
+    }
+
+    .contacts-unavailable-back svg {
+      width: 8cqw;
+      height: 8cqw;
+      overflow: visible;
+      filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .55));
+    }
+
+    .contact-search-input {
+      position: absolute;
+      top: 1.3cqw;
+      right: 17cqw;
+      left: 11cqw;
+      z-index: 2;
+      display: none;
+      height: 7.5cqw;
+      padding: 0 3.4cqw;
+      border: 0;
+      border-radius: 5cqw;
+      outline: 0;
+      background: var(--search);
+      color: var(--primary);
+      font-size: 3cqw;
+    }
+
+    .contact-search-input::placeholder { color: var(--muted); }
+    .contacts-screen.searching .contact-search-input { display: block; }
+
+    .contact-count-cover {
+      position: absolute;
+      top: 5.45cqw;
+      left: 11.6cqw;
+      z-index: 1;
+      width: 25cqw;
+      height: 4.2cqw;
+      background: var(--bg);
+    }
+
+    .contacts-list-overlay {
+      position: absolute;
+      top: 84cqw;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      padding: 2.7cqw 3.6cqw 0;
+      background: var(--bg);
+    }
+
+    .contact-item {
+      display: flex;
+      align-items: center;
+      height: 16.8cqw;
+    }
+
+    .contact-item.hidden { display: none; }
+    .contacts-list-overlay .contact-item { display: none !important; }
+    .contacts-list-overlay .contact-item.saved-contact { display: flex !important; }
+
+    .contact-avatar {
+      width: 9.4cqw;
+      height: 9.4cqw;
+      flex: 0 0 auto;
+      border-radius: 50%;
+      object-fit: cover;
+    }
+
+    .contact-copy {
+      flex: 1 1 auto;
+      min-width: 0;
+      margin-left: 3.8cqw;
+    }
+
+    .contact-item-actions {
+      display: flex;
+      align-items: center;
+      gap: 3.6cqw;
+      margin-left: auto;
+    }
+
+    .contact-item-action {
+      display: grid;
+      place-items: center;
+      width: 6.4cqw;
+      height: 6.4cqw;
+      color: var(--primary);
+    }
+
+    .contact-item-action svg {
+      width: 5.4cqw;
+      height: 5.4cqw;
+    }
+
+    .contact-name {
+      color: var(--primary);
+      font-size: 3.25cqw;
+      font-weight: 500;
+    }
+
+    .contact-subtitle {
+      margin-top: .9cqw;
+      color: var(--muted);
+      font-size: 2.65cqw;
+    }
+
+    .camera-screen {
+      position: absolute;
+      inset: 0;
+      z-index: 40;
+      display: none;
+      overflow: hidden;
+      background: #050708;
+    }
+
+    .camera-screen.active {
+      display: block;
+      animation: screen-in .34s cubic-bezier(.22,.9,.32,1) both;
+    }
+
+    .camera-video {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      background: #0b1014;
+    }
+
+    .camera-topbar {
+      position: absolute;
+      top: 0;
+      right: 0;
+      left: 0;
+      display: flex;
+      align-items: center;
+      height: 12cqw;
+      padding: 0 4cqw;
+      background: linear-gradient(rgba(0,0,0,.72), transparent);
+    }
+
+    .camera-close {
+      display: grid;
+      place-items: center;
+      width: 8cqw;
+      height: 8cqw;
+      padding: 0;
+      border: 0;
+      border-radius: 50%;
+      background: rgba(0,0,0,.3);
+      color: #fff;
+      cursor: pointer;
+    }
+
+    .camera-close svg { width: 5.5cqw; height: 5.5cqw; }
+
+    .camera-message {
+      position: absolute;
+      top: 50%;
+      right: 8cqw;
+      left: 8cqw;
+      margin: 0;
+      color: #f1f3f4;
+      font-size: 3.2cqw;
+      text-align: center;
+      transform: translateY(-50%);
+    }
+
+    .more-backdrop {
+      position: absolute;
+      inset: 0;
+      z-index: 34;
+      display: none;
+      padding: 0;
+      border: 0;
+      background: transparent;
+    }
+
+    .more-backdrop.active {
+      display: block;
+      animation: backdrop-in .22s ease both;
+    }
+
+    .more-menu {
+      position: absolute;
+      top: 11cqw;
+      right: 1cqw;
+      z-index: 35;
+      display: none;
+      width: 49.3cqw;
+      padding: 2.2cqw 2.2cqw 2.5cqw;
+      border-radius: 4.3cqw 0 4.3cqw 4.3cqw;
+      background: #151a1e;
+      box-shadow: 0 7px 18px rgba(0,0,0,.3);
+    }
+
+    .more-menu.active {
+      display: block;
+      animation: menu-in .28s cubic-bezier(.22,.9,.32,1) both;
+    }
+
+    .more-menu-item {
+      display: flex;
+      align-items: center;
+      width: 100%;
+      height: 11.4cqw;
+      padding: 0 1.4cqw;
+      border: 0;
+      background: transparent;
+      color: #f0f2f3;
+      font-size: 3.25cqw;
+      font-weight: 400;
+      text-align: left;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .more-menu-item:hover { background: rgba(255,255,255,.05); }
+
+    .more-menu-item { transition: background .18s ease, transform .18s ease; }
+    .more-menu-item:hover { transform: translateX(.3cqw); }
+
+    .settings-screen {
+      position: absolute;
+      inset: 0;
+      z-index: 30;
+      display: none;
+      overflow: hidden;
+      background: var(--bg);
+    }
+
+    .settings-screen.active {
+      display: block;
+      animation: screen-in .34s cubic-bezier(.22,.9,.32,1) both;
+    }
+
+    .settings-reference-scroll {
+      display: none;
+      height: 100%;
+      overflow-y: auto;
+      scrollbar-width: none;
+      background: var(--bg);
+    }
+
+    .settings-reference-scroll::-webkit-scrollbar { display: none; }
+
+    .settings-reference-image {
+      display: block;
+      width: 100%;
+      height: auto;
+      user-select: none;
+      -webkit-user-drag: none;
+    }
+
+    .settings-screen.reference-mode .settings-scroll { display: none; }
+    .settings-screen.reference-mode .settings-reference-scroll { display: block; }
+
+    .settings-reference-hit {
+      position: absolute;
+      top: 0;
+      z-index: 3;
+      width: 14cqw;
+      height: 11cqw;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    .settings-reference-back { left: 0; }
+    .settings-reference-search { display: none; right: 0; }
+
+    .settings-reference-search-cover {
+      position: absolute;
+      top: 0;
+      right: 0;
+      z-index: 4;
+      width: 14cqw;
+      height: 11cqw;
+      background: var(--bg);
+      pointer-events: none;
+    }
+
+    .settings-reference-search-input {
+      position: absolute;
+      top: 1.35cqw;
+      right: 16cqw;
+      left: 12cqw;
+      z-index: 4;
+      display: none;
+      height: 7.5cqw;
+      padding: 0 3.4cqw;
+      border: 0;
+      border-radius: 5cqw;
+      outline: 0;
+      background: var(--search);
+      color: var(--primary);
+      font-size: 3cqw;
+    }
+
+    .settings-screen .settings-reference-search-input { display: none !important; }
+
+    .settings-screen.searching .settings-reference-search-input { display: block; }
+
+    .settings-search-result {
+      position: absolute;
+      top: 11.5cqw;
+      right: 4cqw;
+      left: 4cqw;
+      z-index: 4;
+      display: none;
+      padding: 2.2cqw 3cqw;
+      border-radius: 2cqw;
+      background: #1b2227;
+      color: var(--primary);
+      font-size: 2.7cqw;
+    }
+
+    .settings-screen.searching .settings-search-result { display: block; }
+
+    .settings-screen.searching .settings-reference-search-input {
+      top: 1cqw;
+      right: 4cqw;
+      left: 4cqw;
+      height: 11.2cqw;
+      padding: 0 14cqw 0 11.2cqw;
+      border-radius: 6cqw;
+      background: #1b2227;
+      font-size: 3.35cqw;
+    }
+
+    .settings-reference-search-input::-webkit-search-cancel-button {
+      -webkit-appearance: none;
+      appearance: none;
+    }
+
+    .settings-reference-back svg { display: none; }
+
+    .settings-screen.searching .settings-reference-back {
+      top: 0;
+      left: 4.5cqw;
+      z-index: 8;
+      display: grid;
+      place-items: center;
+      color: var(--primary);
+    }
+
+    .settings-screen.searching .settings-reference-back svg {
+      display: block;
+      width: 5.8cqw;
+      height: 5.8cqw;
+    }
+
+    .settings-search-clear {
+      position: absolute;
+      top: 2.6cqw;
+      right: 5.2cqw;
+      z-index: 7;
+      display: none;
+      place-items: center;
+      width: 7cqw;
+      height: 7cqw;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      color: var(--primary);
+      cursor: pointer;
+    }
+
+    .settings-screen.searching .settings-search-clear { display: grid; }
+    .settings-search-clear svg { width: 5.8cqw; height: 5.8cqw; }
+
+    .settings-search-results {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      display: none;
+      overflow-y: auto;
+      padding: 16.8cqw 3.7cqw 6cqw;
+      background: var(--bg);
+      scrollbar-width: none;
+    }
+
+    .settings-search-results::-webkit-scrollbar { display: none; }
+    .settings-screen.search-results .settings-search-results { display: block; }
+    .settings-screen.search-results .settings-reference-scroll { display: none; }
+    .settings-screen.search-results .settings-search-result { display: none; }
+
+    .settings-search-category {
+      display: grid;
+      grid-template-columns: 10.8cqw minmax(0, 1fr);
+      column-gap: 3.1cqw;
+      align-items: center;
+      min-height: 16.8cqw;
+    }
+
+    .settings-search-category-icon {
+      width: 6.4cqw;
+      height: 6.4cqw;
+      object-fit: cover;
+    }
+
+    .settings-search-category-title,
+    .settings-search-item-title {
+      color: var(--primary);
+      font-size: 3.25cqw;
+      line-height: 1.2;
+    }
+
+    .settings-search-items {
+      margin: 5cqw 0 0 27.6cqw;
+    }
+
+    .settings-search-item {
+      min-height: 16.8cqw;
+      padding: 1.6cqw 0;
+    }
+
+    .settings-search-item-subtitle {
+      margin-top: 1.3cqw;
+      color: var(--muted);
+      font-size: 2.7cqw;
+      line-height: 1.2;
+    }
+
+    .settings-filtered-view {
+      position: absolute;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      z-index: 3;
+      display: none;
+      padding: 16cqw 5.7cqw 6cqw;
+      background: var(--bg);
+    }
+
+    .settings-screen.filtered .settings-filtered-view { display: block; }
+    .settings-screen.filtered .settings-search-result { display: none; }
+
+    .settings-filtered-row {
+      display: block;
+      width: 100%;
+      height: auto;
+      user-select: none;
+      -webkit-user-drag: none;
+    }
+
+    .settings-scroll {
+      height: 100%;
+      overflow-y: auto;
+      scrollbar-width: none;
+    }
+
+    .settings-scroll::-webkit-scrollbar { display: none; }
+
+    .settings-header {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      height: 11.1cqw;
+      padding: 0 3.7cqw;
+      background: rgba(9,16,20,.98);
+      border-bottom: .18cqw solid #1b2227;
+    }
+
+    .settings-back,
+    .settings-search-button {
+      display: grid;
+      place-items: center;
+      width: 7cqw;
+      height: 7cqw;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      color: #f1f3f4;
+      cursor: pointer;
+    }
+
+    .settings-back svg,
+    .settings-search-button svg { width: 5.8cqw; height: 5.8cqw; }
+
+    .settings-title {
+      margin: 0 0 0 4cqw;
+      color: var(--primary);
+      font-size: 4.9cqw;
+      font-weight: 500;
+      letter-spacing: -.08cqw;
+    }
+
+    .settings-search-button { margin-left: auto; }
+
+    .settings-profile {
+      padding: 3.8cqw 3.7cqw 3.6cqw;
+      border-bottom: .18cqw solid #1b2227;
+    }
+
+    .settings-profile-row {
+      display: flex;
+      align-items: center;
+      min-height: 16cqw;
+    }
+
+    .settings-avatar {
+      width: 15.4cqw;
+      height: 15.4cqw;
+      flex: 0 0 auto;
+      border-radius: 50%;
+      object-fit: cover;
+    }
+
+    .settings-user-name {
+      margin-left: 3.4cqw;
+      color: var(--primary);
+      font-size: 3.65cqw;
+    }
+
+    .settings-profile-actions {
+      display: flex;
+      align-items: center;
+      gap: 4.1cqw;
+      margin-left: auto;
+    }
+
+    .settings-profile-actions svg { width: 6cqw; height: 6cqw; }
+
+    .settings-handle {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 7.3cqw;
+      margin-top: 3.3cqw;
+      border: .25cqw solid #485057;
+      border-radius: 5cqw;
+      color: #0bc66d;
+      font-size: 3.05cqw;
+      font-weight: 700;
+    }
+
+    .settings-handle strong {
+      margin-right: 2cqw;
+      font-size: 5cqw;
+      line-height: 0;
+    }
+
+    .settings-section { padding: 2.3cqw 3.7cqw 5cqw; }
+
+    .settings-item {
+      display: grid;
+      grid-template-columns: 10.8cqw minmax(0, 1fr);
+      column-gap: 3.1cqw;
+      align-items: center;
+      min-height: 16.8cqw;
+      padding: 1.4cqw 1.8cqw;
+      cursor: pointer;
+    }
+
+    .settings-item:hover { background: rgba(255,255,255,.035); }
+
+    .settings-item-icon {
+      display: grid;
+      place-items: center;
+      color: #a4abb1;
+    }
+
+    .settings-item-icon svg { width: 6.4cqw; height: 6.4cqw; }
+
+    .settings-item-copy { min-width: 0; }
+
+    .settings-item-title {
+      color: var(--primary);
+      font-size: 3.25cqw;
+      line-height: 1.2;
+    }
+
+    .settings-item-subtitle {
+      margin-top: 1.3cqw;
+      color: var(--muted);
+      font-size: 2.7cqw;
+      line-height: 1.2;
+    }
+
+    .calls-screen {
+      position: absolute;
+      inset: 0;
+      z-index: 20;
+      display: none;
+      overflow: hidden;
+      background: var(--bg);
+      isolation: isolate;
+    }
+
+    .updates-screen {
+      position: absolute;
+      inset: 0;
+      z-index: 20;
+      display: none;
+      overflow: hidden;
+      background: var(--bg);
+    }
+
+    .updates-unavailable-screen {
+      position: absolute;
+      inset: 0;
+      z-index: 30;
+      display: none;
+      overflow: hidden;
+      background: #050608 url("assets/call-unavailable.jpg?updates-unavailable=v1") center / 100% 100% no-repeat;
+    }
+
+    .updates-screen.unavailable .updates-unavailable-screen { display: block; }
+    .updates-screen.unavailable .updates-header,
+    .updates-screen.unavailable .updates-empty,
+    .updates-screen.unavailable + .float-button,
+    .updates-screen.unavailable ~ .bottom-nav {
+      visibility: hidden;
+    }
+
+    .updates-unavailable-back {
+      position: absolute;
+      top: 0;
+      left: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 16cqw;
+      height: 13cqw;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      color: #f1f3f4;
+      cursor: pointer;
+    }
+
+    .updates-unavailable-back svg {
+      width: 8cqw;
+      height: 8cqw;
+      overflow: visible;
+      filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .55));
+    }
+
+    .updates-screen.active {
+      display: block;
+      animation: screen-in .28s cubic-bezier(.22,.9,.32,1) both;
+    }
+
+    .updates-header {
+      position: absolute;
+      top: 0;
+      right: 0;
+      left: 0;
+      display: flex;
+      align-items: center;
+      height: 13.3cqw;
+      padding: 0 3.55cqw;
+      background: var(--bg);
+    }
+
+    .updates-title {
+      margin: 0;
+      color: var(--primary);
+      font-size: 5.1cqw;
+      font-weight: 700;
+    }
+
+    .updates-empty {
+      position: absolute;
+      top: 42%;
+      right: 0;
+      left: 0;
+      color: var(--muted);
+      font-size: 3.2cqw;
+      text-align: center;
+    }
+
+    .app.updates-active .bottom-nav { z-index: 25; }
+
+    .app.updates-active > .header,
+    .app.updates-active > .search-wrap,
+    .app.updates-active > .filters,
+    .app.updates-active > .chat-list,
+    .app.updates-active > .float-button,
+    .app.updates-active > .toast {
+      visibility: hidden;
+    }
+
+    .calls-screen.active { display: block; }
+
+    .calls-fixed-call {
+      position: absolute;
+      right: 3.7cqw;
+      bottom: 21.7cqw;
+      z-index: 60;
+      display: grid;
+      place-items: center;
+      width: 13.3cqw;
+      height: 13.3cqw;
+      border-radius: 5.8cqw;
+      background: #fbfbfb;
+      color: #071016;
+      box-shadow: 0 8px 16px rgba(0,0,0,.25);
+      pointer-events: none;
+    }
+
+    .calls-fixed-call svg {
+      width: 6.9cqw;
+      height: 6.9cqw;
+    }
+
+    .calls-plus-hit {
+      position: absolute;
+      right: 3.7cqw;
+      bottom: 21.7cqw;
+      z-index: 61;
+      width: 13.3cqw;
+      height: 13.3cqw;
+      padding: 0;
+      border: 0;
+      border-radius: 5.8cqw;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    .calls-content {
+      position: absolute;
+      inset: 0 0 16.53cqw;
+      z-index: auto;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .calls-content::-webkit-scrollbar { display: none; }
+
+    /* Favorite-pinned contacts overlay the very top of the recent calls list. */
+    .calls-pinned-top {
+      position: absolute;
+      top: 32cqw;
+      left: 0;
+      right: 0;
+      z-index: 4;
+      background: var(--bg);
+    }
+
+    .calls-menu-hit {
+      position: absolute;
+      top: 0;
+      right: 0;
+      z-index: 3;
+      width: 11cqw;
+      height: 12cqw;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    .calls-search-hit {
+      position: absolute;
+      top: 0;
+      right: 11cqw;
+      z-index: 3;
+      width: 11cqw;
+      height: 12cqw;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    .calls-dialer-hit {
+      position: absolute;
+      top: 10cqw;
+      left: 52cqw;
+      z-index: 3;
+      width: 18cqw;
+      height: 29cqw;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    .calls-unavailable-call-hit,
+    .calls-unavailable-schedule-hit {
+      position: absolute;
+      top: 10cqw;
+      z-index: 4;
+      width: 23cqw;
+      height: 28cqw;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    .calls-unavailable-call-hit { left: 4cqw; }
+    .calls-unavailable-schedule-hit { left: 27cqw; }
+
+    .calls-unavailable-screen {
+      position: absolute;
+      inset: 0;
+      z-index: 90;
+      display: none;
+      overflow: hidden;
+      background: #050608 url("assets/call-unavailable.jpg?unavailable=v1") center / 100% 100% no-repeat;
+    }
+
+    .calls-screen.unavailable .calls-unavailable-screen { display: block; }
+    .calls-screen.unavailable .calls-content,
+    .calls-screen.unavailable .calls-fixed-call,
+    .calls-screen.unavailable .calls-dialer-screen,
+    .calls-screen.unavailable .calls-favorites-screen,
+    .calls-screen.unavailable .calls-search-panel,
+    .calls-screen.unavailable .calls-menu-hit,
+    .calls-screen.unavailable .calls-search-hit,
+    .calls-screen.unavailable .calls-dialer-hit,
+    .calls-screen.unavailable .calls-plus-hit,
+    .calls-screen.unavailable .calls-unavailable-call-hit,
+    .calls-screen.unavailable .calls-unavailable-schedule-hit,
+    .calls-screen.unavailable .calls-favorites-hit,
+    .calls-screen.unavailable .calls-bottom-nav {
+      visibility: hidden;
+    }
+
+    .calls-contact-picker-screen {
+      position: absolute;
+      inset: 0;
+      z-index: 95;
+      display: none;
+      overflow: hidden;
+      background: #090e12 url("assets/calls-contact-picker.jpg?calls-picker=v1") center / 100% 100% no-repeat;
+    }
+
+    .calls-contact-picker-search-input {
+      position: absolute;
+      top: 1cqw;
+      right: 15cqw;
+      left: 12cqw;
+      z-index: 3;
+      width: auto;
+      height: 11.5cqw;
+      padding: 0 1.5cqw 0 1.5cqw;
+      border: 0;
+      border-radius: 6cqw;
+      outline: 0;
+      background: transparent;
+      color: #f1f3f4;
+      caret-color: #1bd66b;
+      font: inherit;
+      font-size: 3.4cqw;
+    }
+
+    .calls-contact-picker-search-input::placeholder { color: transparent; }
+    .calls-screen.contact-picker-searching .calls-contact-picker-search-input { background: #252a2e; }
+
+    .calls-contact-picker-keypad-hit {
+      position: absolute;
+      top: 1cqw;
+      right: 4cqw;
+      z-index: 4;
+      width: 11cqw;
+      height: 11.5cqw;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    .calls-contact-picker-call-hit {
+      position: absolute;
+      top: 15cqw;
+      right: 6cqw;
+      z-index: 6;
+      width: 14cqw;
+      height: 14cqw;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    .calls-contact-picker-call-status {
+      position: absolute;
+      right: 5cqw;
+      bottom: 5cqw;
+      left: 5cqw;
+      z-index: 7;
+      display: none;
+      padding: 2.2cqw 3cqw;
+      border-radius: 2.4cqw;
+      background: rgba(37, 42, 46, .96);
+      color: #f1f3f4;
+      font-size: 2.8cqw;
+      text-align: center;
+    }
+
+    .calls-screen.contact-picker.call-started .calls-contact-picker-call-status { display: block; }
+
+    .calls-contact-picker-results {
+      position: absolute;
+      inset: 14cqw 0 0;
+      z-index: 2;
+      display: none;
+      overflow-y: auto;
+      padding: 2cqw 3.7cqw 6cqw;
+      background: #090e12;
+      scrollbar-width: none;
+    }
+
+    .calls-contact-picker-results::-webkit-scrollbar { display: none; }
+    .calls-screen.contact-picker-searching .calls-contact-picker-results { display: block; }
+
+    .calls-contact-picker-result {
+      display: flex;
+      align-items: center;
+      min-height: 16.8cqw;
+      border-bottom: .18cqw solid var(--divider);
+      color: var(--primary);
+      font-size: 3.35cqw;
+    }
+
+    .calls-contact-picker-result.hidden { display: none; }
+    .calls-contact-picker-result img {
+      width: 10.5cqw;
+      height: 10.5cqw;
+      margin-right: 3.2cqw;
+      border-radius: 50%;
+      object-fit: cover;
+    }
+
+    .calls-contact-picker-empty {
+      padding: 3.8cqw 1.2cqw;
+      color: var(--muted);
+      font-size: 3cqw;
+    }
+
+    .calls-contact-picker-select-row {
+      position: absolute;
+      right: 0;
+      left: 12cqw;
+      z-index: 4;
+      height: 16cqw;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    .calls-contact-picker-select-row.row-aibek { top: 38cqw; }
+    .calls-contact-picker-select-row.row-ayan { top: 70cqw; }
+    .calls-contact-picker-select-row.row-papa { top: 86cqw; }
+    .calls-contact-picker-select-row.row-mamazabr { top: 102cqw; }
+    .calls-contact-picker-select-row.row-kausar { top: 118cqw; }
+    .calls-contact-picker-select-row.row-aisulu { top: 134cqw; }
+
+    .calls-contact-picker-selection-mark {
+      position: absolute;
+      top: 50%;
+      right: 4cqw;
+      display: none;
+      place-items: center;
+      width: 7cqw;
+      height: 7cqw;
+      border: .35cqw solid #7d858b;
+      border-radius: 50%;
+      background: #090e12;
+      color: #090e12;
+      transform: translateY(-50%);
+    }
+
+    .calls-screen.contact-picker.selection-changed .calls-contact-picker-select-row .calls-contact-picker-selection-mark {
+      display: grid;
+    }
+
+    .calls-contact-picker-select-row.selected .calls-contact-picker-selection-mark {
+      border-color: #f1f3f4;
+      background: #f1f3f4;
+      color: #090e12;
+    }
+
+    .calls-contact-picker-selection-mark::before {
+      content: "✓";
+      font-size: 4.4cqw;
+      font-weight: 700;
+      line-height: 1;
+    }
+
+    .calls-contact-picker-select-row:not(.selected) .calls-contact-picker-selection-mark::before { content: ""; }
+
+    .calls-contact-picker-current {
+      position: absolute;
+      top: 17cqw;
+      right: 18cqw;
+      left: 3cqw;
+      z-index: 5;
+      display: none;
+      align-items: center;
+      height: 18cqw;
+      padding: 0 1cqw;
+      background: #090e12;
+      color: var(--primary);
+    }
+
+    .calls-screen.contact-picker.selection-changed .calls-contact-picker-current { display: flex; }
+
+    .calls-contact-picker-current img {
+      width: 11cqw;
+      height: 11cqw;
+      margin-right: 2.5cqw;
+      border-radius: 50%;
+      object-fit: cover;
+    }
+
+    .calls-contact-picker-current-name {
+      overflow: hidden;
+      font-size: 3.1cqw;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .calls-screen.contact-picker-searching .calls-contact-picker-select-row { visibility: hidden; }
+
+    /* Keep the reference interface visually unchanged after a contact is tapped. */
+    .calls-screen.contact-picker .calls-contact-picker-current {
+      display: none !important;
+    }
+
+    .calls-screen.contact-picker .calls-contact-picker-screen { display: block; }
+    .calls-screen.contact-picker .calls-content,
+    .calls-screen.contact-picker .calls-fixed-call,
+    .calls-screen.contact-picker .calls-plus-hit,
+    .calls-screen.contact-picker .calls-dialer-screen,
+    .calls-screen.contact-picker .calls-favorites-screen,
+    .calls-screen.contact-picker .calls-search-panel,
+    .calls-screen.contact-picker .calls-unavailable-screen,
+    .calls-screen.contact-picker .calls-menu-hit,
+    .calls-screen.contact-picker .calls-search-hit,
+    .calls-screen.contact-picker .calls-dialer-hit,
+    .calls-screen.contact-picker .calls-unavailable-call-hit,
+    .calls-screen.contact-picker .calls-unavailable-schedule-hit,
+    .calls-screen.contact-picker .calls-favorites-hit,
+    .calls-screen.contact-picker .calls-bottom-nav {
+      visibility: hidden;
+    }
+
+    .calls-contact-picker-back {
+      position: absolute;
+      top: 0;
+      left: 0;
+      z-index: 4;
+      width: 16cqw;
+      height: 13cqw;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    .calls-unavailable-back {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 16cqw;
+      height: 13cqw;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #f1f3f4;
+      cursor: pointer;
+    }
+
+    .calls-unavailable-back svg {
+      width: 8cqw;
+      height: 8cqw;
+      overflow: visible;
+      filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .55));
+    }
+
+    .calls-dialer-screen {
+      position: absolute;
+      inset: 0;
+      z-index: 80;
+      display: none;
+      overflow: hidden;
+      background: var(--bg);
+      background-image: url('assets/call-dialer-reference.jpg');
+      background-position: center;
+      background-repeat: no-repeat;
+      background-size: 100% 100%;
+    }
+
+    .calls-screen.dialing .calls-dialer-screen { display: block; }
+    .calls-screen.dialing .calls-content,
+    .calls-screen.dialing .calls-fixed-call,
+    .calls-screen.dialing .calls-menu-hit,
+    .calls-screen.dialing .calls-search-hit,
+    .calls-screen.dialing .calls-dialer-hit,
+    .calls-screen.dialing .calls-bottom-nav,
+    .calls-screen.dialing .calls-search-panel { display: none; }
+
+    .calls-dialer-back {
+      position: absolute;
+      top: 4cqw;
+      left: 4cqw;
+      z-index: 1;
+      display: grid;
+      place-items: center;
+      width: 8cqw;
+      height: 8cqw;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      color: var(--primary);
+      cursor: pointer;
+    }
+
+    .calls-dialer-back svg { width: 7cqw; height: 7cqw; }
+
+    .calls-dialer-back { color: transparent; }
+    .calls-dialer-back svg { opacity: 0; }
+
+    .calls-dialer-contact-add {
+      position: absolute;
+      top: 3.5cqw;
+      right: 4cqw;
+      z-index: 3;
+      display: grid;
+      place-items: center;
+      width: 10cqw;
+      height: 10cqw;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      color: #f1f3f4;
+      cursor: pointer;
+    }
+
+    .calls-dialer-contact-add svg {
+      width: 8cqw;
+      height: 8cqw;
+    }
+
+    .calls-dialer-display {
+      position: absolute;
+      top: 26.5cqw;
+      right: 10cqw;
+      left: 10cqw;
+      z-index: 2;
+      min-height: 8cqw;
+      color: #f1f3f4;
+      font-size: 5.3cqw;
+      letter-spacing: .2cqw;
+      line-height: 1.1;
+      text-align: center;
+    }
+
+    .calls-dialer-status {
+      position: absolute;
+      top: 37.2cqw;
+      right: 8cqw;
+      left: 8cqw;
+      z-index: 2;
+      min-height: 4cqw;
+      color: #a8adb1;
+      font-size: 2.7cqw;
+      text-align: center;
+    }
+
+    .calls-dialer-status .invite-link { color: #18c96b; }
+
+    .calls-dialer-grid {
+      position: absolute;
+      top: 58cqw;
+      right: 10cqw;
+      left: 10cqw;
+      display: grid;
+      grid-template-columns: repeat(3, 24cqw);
+      justify-content: space-between;
+      row-gap: 3.4cqw;
+    }
+
+    .calls-dialer-key {
+      display: grid;
+      place-items: center;
+      width: 24cqw;
+      height: 24cqw;
+      padding: 0;
+      border: 0;
+      border-radius: 50%;
+      background: transparent;
+      color: transparent;
+      cursor: pointer;
+      font-size: 8.3cqw;
+      font-weight: 400;
+      line-height: 1;
+    }
+
+    .calls-dialer-key small {
+      display: block;
+      margin-top: 1.3cqw;
+      color: #a8adb1;
+      font-size: 3.2cqw;
+      font-weight: 500;
+      letter-spacing: .45cqw;
+      line-height: 1;
+      visibility: hidden;
+    }
+
+    .calls-dialer-message-hit,
+    .calls-dialer-delete-hit {
+      position: absolute;
+      top: 167cqw;
+      z-index: 2;
+      display: grid;
+      place-items: center;
+      width: 15cqw;
+      height: 15cqw;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      color: #f1f3f4;
+      cursor: pointer;
+    }
+
+    .calls-dialer-message-hit { left: 17cqw; }
+    .calls-dialer-delete-hit { right: 17cqw; }
+
+    .calls-dialer-message-hit svg,
+    .calls-dialer-delete-hit svg {
+      width: 11cqw;
+      height: 11cqw;
+    }
+
+    .calls-dialer-call {
+      position: absolute;
+      top: 167cqw;
+      left: 38cqw;
+      display: grid;
+      place-items: center;
+      width: 24cqw;
+      height: 24cqw;
+      padding: 0;
+      border: 0;
+      border-radius: 50%;
+      background: transparent;
+      color: transparent;
+      cursor: pointer;
+    }
+
+    .calls-dialer-call svg { width: 11cqw; height: 11cqw; opacity: 0; }
+
+    .calls-favorites-hit {
+      position: absolute;
+      top: 10cqw;
+      left: 80cqw;
+      z-index: 3;
+      width: 18cqw;
+      height: 29cqw;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    .calls-favorites-screen {
+      position: absolute;
+      inset: 0;
+      z-index: 80;
+      display: none;
+      overflow: hidden;
+      background: var(--bg);
+    }
+
+    .calls-screen.favorites-view .calls-favorites-screen { display: block; }
+    .calls-screen.favorites-view .calls-content,
+    .calls-screen.favorites-view .calls-fixed-call,
+    .calls-screen.favorites-view .calls-menu-hit,
+    .calls-screen.favorites-view .calls-search-hit,
+    .calls-screen.favorites-view .calls-dialer-hit,
+    .calls-screen.favorites-view .calls-favorites-hit,
+    .calls-screen.favorites-view .calls-bottom-nav,
+    .calls-screen.favorites-view .calls-search-panel,
+    .calls-screen.favorites-view .calls-dialer-screen { display: none; }
+
+    .calls-favorites-header {
+      display: flex;
+      align-items: center;
+      height: 14cqw;
+      padding: 0 3.7cqw;
+      border-bottom: .18cqw solid var(--divider);
+      background: var(--bg);
+    }
+
+    .calls-favorites-back {
+      display: grid;
+      place-items: center;
+      width: 8cqw;
+      height: 8cqw;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      color: var(--primary);
+      cursor: pointer;
+    }
+
+    .calls-favorites-back svg { width: 6.2cqw; height: 6.2cqw; }
+
+    .calls-favorites-title {
+      margin: 0 0 0 3cqw;
+      color: var(--primary);
+      font-size: 4.6cqw;
+      font-weight: 500;
+    }
+
+    .calls-favorites-search {
+      position: absolute;
+      top: 16cqw;
+      left: 3.7cqw;
+      right: 3.7cqw;
+      z-index: 2;
+      width: calc(100% - 7.4cqw);
+      height: 9.5cqw;
+      padding: 0 4cqw;
+      border: 0;
+      border-radius: 5cqw;
+      outline: 0;
+      background: var(--search);
+      color: var(--primary);
+      font: inherit;
+      font-size: 3.1cqw;
+    }
+
+    .calls-favorites-search::placeholder { color: var(--muted); }
+
+    .calls-favorites-status {
+      padding: 3.5cqw 4cqw 2cqw;
+      color: var(--muted);
+      font-size: 2.9cqw;
+      line-height: 1.3;
+    }
+
+    .calls-favorites-list {
+      position: absolute;
+      inset: 28cqw 0 0;
+      overflow-y: auto;
+      padding: 0 3.7cqw 6cqw;
+      scrollbar-width: none;
+    }
+
+    .calls-favorites-list::-webkit-scrollbar { display: none; }
+
+    .calls-favorite-item {
+      display: grid;
+      grid-template-columns: 12cqw minmax(0, 1fr) auto;
+      column-gap: 3.1cqw;
+      align-items: center;
+      min-height: 17.5cqw;
+      border-bottom: .18cqw solid var(--divider);
+    }
+
+    .calls-favorite-item.pinned { background: rgba(22,212,119,.06); }
+    .calls-favorite-item.search-hidden { display: none; }
+
+    .calls-favorite-avatar {
+      width: 12cqw;
+      height: 12cqw;
+      border-radius: 50%;
+      object-fit: cover;
+    }
+
+    .calls-favorite-copy { min-width: 0; }
+
+    .calls-favorite-name {
+      overflow: hidden;
+      color: var(--primary);
+      font-size: 3.4cqw;
+      line-height: 1.2;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .calls-favorite-meta {
+      margin-top: 1cqw;
+      color: var(--muted);
+      font-size: 2.7cqw;
+    }
+
+    .calls-favorite-pin {
+      min-width: 17cqw;
+      height: 7.7cqw;
+      padding: 0 2.4cqw;
+      border: .18cqw solid #2a3831;
+      border-radius: 4cqw;
+      background: transparent;
+      color: var(--green);
+      font-size: 2.7cqw;
+      cursor: pointer;
+    }
+
+    .calls-favorite-item.pinned .calls-favorite-pin {
+      border-color: var(--green);
+      background: var(--green);
+      color: #07150d;
+    }
+
+    .calls-search-panel {
+      position: absolute;
+      inset: 0;
+      z-index: 70;
+      display: none;
+      overflow: hidden;
+      background: var(--bg);
+    }
+
+    .calls-screen.searching .calls-search-panel { display: block; }
+    .calls-screen.searching .calls-content,
+    .calls-screen.searching .calls-fixed-call,
+    .calls-screen.searching .calls-menu-hit,
+    .calls-screen.searching .calls-search-hit,
+    .calls-screen.searching .calls-bottom-nav { display: none; }
+
+    .calls-search-header {
+      display: flex;
+      align-items: center;
+      height: 13cqw;
+      padding: 0 3.7cqw;
+      border-bottom: .18cqw solid var(--divider);
+      background: var(--bg);
+    }
+
+    .calls-search-back,
+    .calls-search-clear {
+      display: grid;
+      flex: 0 0 auto;
+      place-items: center;
+      width: 7cqw;
+      height: 7cqw;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      color: var(--primary);
+      cursor: pointer;
+    }
+
+    .calls-search-back svg,
+    .calls-search-clear svg { width: 5.7cqw; height: 5.7cqw; }
+
+    .calls-search-input {
+      min-width: 0;
+      flex: 1 1 auto;
+      height: 8.4cqw;
+      margin-left: 2.2cqw;
+      padding: 0 3.4cqw;
+      border: 0;
+      border-radius: 5cqw;
+      outline: 0;
+      background: var(--search);
+      color: var(--primary);
+      font-size: 3.05cqw;
+      caret-color: var(--green);
+    }
+
+    .calls-search-input::placeholder { color: var(--muted); }
+
+    .calls-search-results {
+      position: absolute;
+      inset: 13.2cqw 0 0;
+      overflow-y: auto;
+      padding: 2.3cqw 3.7cqw 6cqw;
+      scrollbar-width: none;
+    }
+
+    .calls-search-results::-webkit-scrollbar { display: none; }
+
+    .calls-search-empty {
+      padding: 3.8cqw 1.2cqw 2.3cqw;
+      color: var(--muted);
+      font-size: 3cqw;
+      line-height: 1.3;
+    }
+
+    .calls-search-contact {
+      display: grid;
+      grid-template-columns: 12cqw minmax(0, 1fr) 8cqw;
+      column-gap: 3.1cqw;
+      align-items: center;
+      min-height: 17cqw;
+      border-bottom: .18cqw solid var(--divider);
+    }
+
+    .calls-search-contact.hidden { display: none; }
+
+    .calls-search-avatar {
+      width: 12cqw;
+      height: 12cqw;
+      border-radius: 50%;
+      object-fit: cover;
+    }
+
+    .calls-search-contact-copy { min-width: 0; }
+
+    .calls-search-contact-name {
+      overflow: hidden;
+      color: var(--primary);
+      font-size: 3.45cqw;
+      line-height: 1.2;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .calls-search-contact-meta {
+      margin-top: 1cqw;
+      color: var(--muted);
+      font-size: 2.7cqw;
+    }
+
+    .calls-search-call {
+      display: grid;
+      place-items: center;
+      width: 7.5cqw;
+      height: 7.5cqw;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      color: var(--green);
+      cursor: pointer;
+    }
+
+    .calls-search-call svg { width: 5.9cqw; height: 5.9cqw; }
+
+    .calls-screen::after {
+      content: "";
+      position: absolute;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      z-index: 1;
+      height: 18cqw;
+      background: var(--bg);
+      pointer-events: none;
+    }
+
+    .calls-reference {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: top center;
+      user-select: none;
+      -webkit-user-drag: none;
+    }
+
+    .calls-reference-wrap {
+      position: relative;
+      width: 100%;
+      height: 182.5cqw;
+      flex: 0 0 auto;
+    }
+
+    .calls-reference-cover {
+      position: absolute;
+      right: 1cqw;
+      bottom: 3cqw;
+      z-index: 1;
+      width: 20cqw;
+      height: 25cqw;
+      border-radius: 2cqw;
+      background: #0b1014;
+      box-shadow: 0 0 2.2cqw #0b1014;
+      pointer-events: none;
+    }
+
+    .calls-reference-empty-cover {
+      position: absolute;
+      top: 36cqw;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      z-index: 3;
+      display: grid;
+      place-items: center;
+      background: var(--bg);
+      color: var(--muted);
+      font-size: 3.2cqw;
+    }
+
+    .calls-extension,
+    .calls-favorite-item,
+    .calls-search-contact,
+    .calls-favorites-status {
+      display: none !important;
+    }
+
+    /* The source screenshot's floating button covers these two call actions. */
+    .calls-reference-action {
+      position: absolute;
+      right: 3.7cqw;
+      z-index: 2;
+      display: grid;
+      place-items: center;
+      width: 7.5cqw;
+      height: 7.5cqw;
+      border-radius: 1.8cqw;
+      background: #0b1014;
+      color: #e9edf0;
+      pointer-events: none;
+    }
+
+    .calls-reference-action svg {
+      width: 6.1cqw;
+      height: 6.1cqw;
+    }
+
+    .calls-reference-action-daryn { top: 156.7cqw; }
+    .calls-reference-action-ayan {
+      top: 171.4cqw;
+      right: 3.7cqw;
+    }
+
+    .calls-extension {
+      background: var(--bg);
+    }
+
+    .calls-extra-call {
+      display: grid;
+      grid-template-columns: 11.7cqw minmax(0, 1fr) 7cqw;
+      align-items: center;
+      min-height: 16.85cqw;
+      padding: 0 3.1cqw;
+      border-top: .18cqw solid var(--divider);
+      background: var(--bg);
+    }
+
+    .calls-extra-avatar {
+      width: 11.7cqw;
+      height: 11.7cqw;
+      border-radius: 50%;
+      object-fit: cover;
+    }
+
+    .calls-extra-copy {
+      min-width: 0;
+      margin-left: 2.65cqw;
+    }
+
+    .calls-extra-name {
+      overflow: hidden;
+      color: var(--primary);
+      font-size: 3.55cqw;
+      line-height: 1.2;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .calls-extra-meta {
+      display: flex;
+      align-items: center;
+      gap: 1.5cqw;
+      margin-top: 1.1cqw;
+      color: var(--muted);
+      font-size: 3.1cqw;
+      line-height: 1.2;
+    }
+
+    .calls-extra-meta .call-direction {
+      color: var(--green);
+      font-size: 4.5cqw;
+      line-height: 1;
+    }
+
+    .calls-extra-meta .call-direction.missed { color: #f15d6c; }
+
+    .calls-extra-action {
+      display: grid;
+      place-items: center;
+      width: 7cqw;
+      height: 7cqw;
+      color: var(--primary);
+    }
+
+    .calls-extra-action svg { width: 5.6cqw; height: 5.6cqw; }
+
+    .calls-bottom-nav {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      top: auto;
+      z-index: 50;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      height: 16.53cqw;
+      padding: 0;
+      background: var(--bg);
+      border-top: .18cqw solid var(--divider);
+      transform: translate3d(0, 0, 0);
+    }
+
+    .calls-bottom-button {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 1.05cqw;
+      width: 100%;
+      min-width: 0;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-size: 2.95cqw;
+      cursor: pointer;
+    }
+
+    .calls-bottom-button svg,
+    .calls-bottom-button span {
+      position: relative;
+      z-index: 1;
+      opacity: 1;
+    }
+
+    .calls-bottom-button svg { width: 5.7cqw; height: 5.7cqw; }
+
+    .calls-bottom-button.active { color: var(--primary); }
+
+    .calls-bottom-button.active::before {
+      content: "";
+      position: absolute;
+      top: 1.4cqw;
+      width: 13cqw;
+      height: 7.4cqw;
+      border-radius: 5cqw;
+      background: #2b3034;
+    }
+
+    @keyframes screen-in {
+      from { opacity: 0; transform: translateY(1.2cqw) scale(.995); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @keyframes screen-fade-in {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes backdrop-in {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes menu-in {
+      from { opacity: 0; transform: translateY(-1.2cqw) scale(.96); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @keyframes chat-in {
+      from { opacity: 0; transform: translateY(1.6cqw); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: .001ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0s !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app" aria-label="WhatsApp чаттар экраны">
+    <header class="header">
+      <h1 class="brand">WhatsApp</h1>
+      <div class="header-actions">
+        <button class="icon-button" data-action="camera" aria-label="Камера">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 7.5h3l1.5-2h5L15 7.5h3A2 2 0 0 1 20 9.5v8A2 2 0 0 1 18 19.5H6a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2Z"/>
+            <circle cx="12" cy="13.5" r="3.2"/>
+          </svg>
+        </button>
+        <button class="icon-button" data-action="more" aria-label="Қосымша мәзір">
+          <svg class="menu-dots" viewBox="0 0 4 18" fill="currentColor" aria-hidden="true"><circle cx="2" cy="2" r="1.7"/><circle cx="2" cy="9" r="1.7"/><circle cx="2" cy="16" r="1.7"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <label class="search-wrap" aria-label="Чаттарды іздеу">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#9aa0a5" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.6"/><path d="m16 16 5 5"/></svg>
+      <input class="search" type="search" placeholder="Іздеу..." autocomplete="off">
+    </label>
+
+    <nav class="filters" aria-label="Чат сүзгілері">
+      <button class="filter active" data-filter="all">Барлығы</button>
+      <button class="filter" data-filter="favorites">Таңдаулылар</button>
+      <button class="filter" data-filter="groups">Топтар</button>
+      <button class="filter" data-filter="custom">Тек маңызды</button>
+    </nav>
+
+    <section class="chat-list" aria-label="Чаттар">
+      <article class="self-contact-result" data-name="вы сіз">
+        <img class="contact-avatar" src="assets/contact-almas.jpg" alt="Өзіңіздің контактіңіздің суреті">
+        <div class="contact-copy">
+          <div class="contact-name">Вы</div>
+          <div class="contact-subtitle">Өзіңізге хат жазу</div>
+        </div>
+      </article>
+
+      <article class="chat" data-name="almaty olx style" data-kind="unread favorites">
+        <img class="avatar" src="assets/avatar-1.jpg" alt="ALMATY | OLX STYLE аватары">
+        <div class="chat-main">
+          <div class="chat-title-row"><strong class="chat-title">ALMATY | OLX STYLE</strong><time class="chat-time unread">20:14</time></div>
+          <div class="chat-preview-row"><span class="chat-preview">~ BATYR: привязкасы бар акб компаниясы қандай...</span><span class="badge">37</span></div>
+        </div>
+      </article>
+
+      <article class="chat" data-name="сарыбұлақ olx 2" data-kind="unread groups">
+        <img class="avatar" src="assets/avatar-2.jpg" alt="Сарыбұлақ Olx 2 аватары">
+        <div class="chat-main">
+          <div class="chat-title-row"><strong class="chat-title">Сарыбұлақ Olx 2</strong><time class="chat-time unread">20:11</time></div>
+          <div class="chat-preview-row"><span class="chat-preview">~ 😃: Ертең таңертең сағат 6:00/6:30 Алматыға Сай...</span><span class="badge">20</span></div>
+        </div>
+      </article>
+
+      <article class="chat" data-name="отбасы" data-kind="favorites groups">
+        <img class="avatar" src="assets/avatar-3.jpg" alt="Отбасы аватары">
+        <div class="chat-main">
+          <div class="chat-title-row"><strong class="chat-title">Отбасы</strong><time class="chat-time">20:05</time></div>
+          <div class="chat-preview-row"><span class="chat-preview"><span class="checks">✓✓</span>Сіз: ▣ https://www.tiktok.com/@rakhmanalievv/phot...</span></div>
+        </div>
+      </article>
+
+      <article class="chat" data-name="воздухандар" data-kind="groups">
+        <img class="avatar" src="assets/avatar-4.jpg" alt="Воздухандар аватары">
+        <div class="chat-main">
+          <div class="chat-title-row"><strong class="chat-title">Воздухандар</strong><time class="chat-time">20:04</time></div>
+          <div class="chat-preview-row"><span class="chat-preview">Сіз: ⊘ Бұл хатты сіз жойдыңыз</span></div>
+        </div>
+      </article>
+
+      <article class="chat" data-name="мамазабр" data-kind="favorites">
+        <img class="avatar" src="assets/avatar-5.jpg" alt="Мамазабр аватары">
+        <div class="chat-main">
+          <div class="chat-title-row"><strong class="chat-title">Мамазабр</strong><time class="chat-time">19:55</time></div>
+          <div class="chat-preview-row"><span class="chat-preview"><span class="checks">✓✓</span>үйде</span></div>
+        </div>
+      </article>
+
+      <article class="chat" data-name="телефон алып сату алматы жегизбек" data-kind="unread">
+        <img class="avatar" src="assets/avatar-6.jpg" alt="Телефон алып сату Алматы аватары">
+        <div class="chat-main">
+          <div class="chat-title-row"><strong class="chat-title">Телефон алып сату Алматы (Жегизбек)</strong><time class="chat-time unread">19:36</time></div>
+          <div class="chat-preview-row"><span class="chat-preview">~ Бекнұр: ▣ 2 фото</span><span class="badge">20</span></div>
+        </div>
+      </article>
+
+      <article class="chat" data-name="папа" data-kind="favorites">
+        <img class="avatar" src="assets/avatar-7.jpg" alt="Папа аватары">
+        <div class="chat-main">
+          <div class="chat-title-row"><strong class="chat-title">Папа</strong><time class="chat-time">19:09</time></div>
+          <div class="chat-preview-row"><span class="chat-preview">https://vt.tiktok.com/ZSsS6yXDM/</span></div>
+        </div>
+      </article>
+
+      <article class="chat" data-name="дархан" data-kind="groups">
+        <img class="avatar" src="assets/avatar-8.jpg" alt="Дархан аватары">
+        <div class="chat-main">
+          <div class="chat-title-row"><strong class="chat-title">Дархан</strong><time class="chat-time">18:40</time></div>
+          <div class="chat-preview-row"><span class="chat-preview"><span class="checks">✓✓</span>Сәлем!</span></div>
+        </div>
+      </article>
+    </section>
+
+    <section class="chat-screen" aria-label="Чат" aria-hidden="true">
+      <img class="chat-reference-image" src="assets/chat-reference.jpg" alt="Чат экраны">
+      <span class="chat-contact-avatar-cover" aria-hidden="true"></span>
+      <img class="chat-contact-avatar" src="assets/avatar-1.jpg" alt="Контакт аватары">
+      <span class="chat-contact-name-cover" aria-hidden="true"></span>
+      <strong class="chat-contact-name">Айбын</strong>
+      <button class="chat-screen-hit chat-back-hit" data-chat-action="back" aria-label="Чатты жабу"></button>
+      <button class="chat-screen-hit chat-video-hit" data-chat-action="video" aria-label="Бейне қоңырау"></button>
+      <button class="chat-screen-hit chat-call-hit" data-chat-action="call" aria-label="Қоңырау шалу"></button>
+      <button class="chat-screen-hit chat-more-hit" data-chat-action="more" aria-label="Қосымша мәзір"></button>
+      <input class="chat-message-input" type="text" placeholder="Хат" aria-label="Хабарлама жазу" autocomplete="off">
+      <button class="chat-screen-hit chat-mic-hit" data-chat-action="mic" aria-label="Дауыс хабарламасы"></button>
+    </section>
+
+    <section class="updates-screen" aria-label="Жаңартулар" aria-hidden="true">
+      <header class="updates-header">
+        <h2 class="updates-title">Жаңартулар</h2>
+      </header>
+      <p class="updates-empty">Жаңартулар жоқ</p>
+      <div class="updates-unavailable-screen" aria-hidden="true">
+        <button class="updates-unavailable-back" aria-label="Чаттарға қайту">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M15 5 8 12l7 7M8 12h11" />
+          </svg>
+        </button>
+      </div>
+    </section>
+
+    <button class="float-button plus" aria-label="Жаңа чат">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.2" y="5.2" width="15.6" height="13.6" rx="2.5"/><path d="M12 9v6M9 12h6"/></svg>
+    </button>
+    <div class="toast" role="status">Жаңа чат ашуға дайын</div>
+
+    <nav class="bottom-nav" aria-label="Негізгі навигация">
+      <button class="nav-button active" data-nav="chats" aria-label="Чаттар">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8.5h16v10a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18.5v-10Z"/><path d="M3 5h18v3.5H3zM9 12h6"/></svg>
+        <span>Чаттар</span>
+      </button>
+      <button class="nav-button" data-nav="calls" aria-label="Қоңырау">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.8 4.8 9 4l2 4.3-2.1 1.7a14.4 14.4 0 0 0 5.1 5.1l1.7-2.1 4.3 2 .8 2.2a2 2 0 0 1-2.2 2.6C11.2 19 5 12.8 4.2 5.4a2 2 0 0 1 2.6-2.2Z"/></svg>
+        <span>Қоңырау</span>
+      </button>
+      <button class="nav-button" data-nav="updates" aria-label="Жаңартулар">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/><path d="M19.5 4.5v5h-5M12 8v4l2.5 1.5"/></svg>
+        <span>Жаңартулар</span>
+      </button>
+    </nav>
+
+    <button class="more-backdrop" aria-label="Мәзірді жабу"></button>
+    <div class="more-menu" role="menu" aria-label="Қосымша мәзір">
+      <button class="more-menu-item" role="menuitem" data-open="settings">Параметрлер</button>
+    </div>
+
+    <section class="settings-screen reference-mode" aria-label="Параметрлер" aria-hidden="true">
+      <div class="settings-reference-scroll">
+        <img class="settings-reference-image" src="assets/settings-reference-full-v3.jpg" alt="Параметрлер бөлімі">
+      </div>
+      <input class="settings-reference-search-input" type="search" placeholder="Параметрлерден іздеу..." aria-label="Параметрлерден іздеу" autocomplete="off">
+      <span class="settings-reference-search-cover" aria-hidden="true"></span>
+      <button class="settings-search-clear" aria-label="Іздеуді тазалау">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+      </button>
+      <div class="settings-search-result" role="status"></div>
+      <div class="settings-filtered-view" aria-live="polite">
+        <img class="settings-filtered-row" src="assets/settings-row-facebook-instagram.jpg" alt="Facebook және Instagram">
+      </div>
+      <div class="settings-search-results" aria-live="polite">
+        <div class="settings-search-category">
+          <img class="settings-search-category-icon" src="assets/settings-icon-account.jpg" alt="Аккаунт белгішесі">
+          <div class="settings-search-category-title"></div>
+        </div>
+        <div class="settings-search-items"></div>
+      </div>
+      <button class="settings-reference-hit settings-reference-back" aria-label="Іздеуден шығу">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
+      </button>
+      <button class="settings-reference-hit settings-reference-search" aria-label="Параметрлерден іздеу"></button>
+      <div class="settings-scroll">
+        <header class="settings-header">
+          <button class="settings-back" aria-label="Параметрлерден шығу">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
+          </button>
+          <h2 class="settings-title">Параметрлер</h2>
+          <button class="settings-search-button" aria-label="Параметрлерден іздеу">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg>
+          </button>
+        </header>
+
+        <div class="settings-profile">
+          <div class="settings-profile-row">
+            <img class="settings-avatar" src="assets/contact-almas.jpg" alt="Профиль суреті">
+            <div class="settings-user-name">user</div>
+            <div class="settings-profile-actions" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="6" height="6"/><rect x="14" y="4" width="6" height="6"/><rect x="4" y="14" width="6" height="6"/><path d="M14 14h3v3M14 20h3M20 14v3M20 20h.01"/></svg>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.2"/><path d="M12 8v8M8 12h8"/></svg>
+            </div>
+          </div>
+          <div class="settings-handle"><strong>@</strong>Пайдаланушы атын резервтеу</div>
+        </div>
+
+        <div class="settings-section">
+          <article class="settings-item">
+            <span class="settings-item-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="12" height="13" rx="1"/><path d="M9 6V4h12v12h-6M6 10h6M6 14h4"/></svg></span>
+            <div class="settings-item-copy"><div class="settings-item-title">Байланысқан құрылғылар</div><div class="settings-item-subtitle">WhatsApp-ты басқа құрылғыларда қолдану</div></div>
+          </article>
+          <article class="settings-item">
+            <span class="settings-item-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 2 1.3 2.4-.2 1.2 2.1 2.1 1.2-.2 2.4 1.3 2-1.3 2 .2 2.4-2.1 1.2-1.2 2.1-2.4-.2-2 1.3-2-1.3-2.4.2-1.2-2.1-2.1-1.2.2-2.4-1.3-2 1.3-2-.2-2.4 2.1-1.2 1.2-2.1 2.4.2Z"/><path d="m8.5 12 2.2 2.2 4.8-4.8"/></svg></span>
+            <div class="settings-item-copy"><div class="settings-item-title">Meta Verified</div><div class="settings-item-subtitle">Расталған таңбелгісі мен басқа артықшылықтарды алыңыз</div></div>
+          </article>
+          <article class="settings-item">
+            <span class="settings-item-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="6.5" cy="12" r="3.2"/><path d="M9.5 12H21l-2 2 2 2h-4l-1.5 2.2M9.5 12 21 12l-2-2 2-2h-4l-1.5-2.2"/></svg></span>
+            <div class="settings-item-copy"><div class="settings-item-title">Аккаунт</div><div class="settings-item-subtitle">Қауіпсіздік хабарландырулары, нөмірді өзгерту</div></div>
+          </article>
+          <article class="settings-item">
+            <span class="settings-item-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="10" width="12" height="10" rx="1.3"/><path d="M8.5 10V7a3.5 3.5 0 0 1 7 0v3M12 14v2"/></svg></span>
+            <div class="settings-item-copy"><div class="settings-item-title">Құпиялық</div><div class="settings-item-subtitle">Бұғатталған аккаунттар, чаттан жойылатын хаттар</div></div>
+          </article>
+          <article class="settings-item">
+            <span class="settings-item-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="5" width="14" height="14" rx="1"/><path d="M8 8h8v8H8zM10 10h4v4h-4z"/></svg></span>
+            <div class="settings-item-copy"><div class="settings-item-title">Тізімдер</div><div class="settings-item-subtitle">Адамдар мен топтарды басқару</div></div>
+          </article>
+          <article class="settings-item">
+            <span class="settings-item-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16v11a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18V7Z"/><path d="M3 5h18v3H3zM9 12h6"/></svg></span>
+            <div class="settings-item-copy"><div class="settings-item-title">Чаттар</div><div class="settings-item-subtitle">Тақырып, фон, чат тарихы</div></div>
+          </article>
+          <article class="settings-item">
+            <span class="settings-item-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="16" rx="1"/><path d="M8 2v4M16 2v4M5 9h14M8 13h2M14 13h2M8 16h2"/></svg></span>
+            <div class="settings-item-copy"><div class="settings-item-title">Іс-шаралар</div><div class="settings-item-subtitle">Іс-шараларды көру және реттеу</div></div>
+          </article>
+          <article class="settings-item">
+            <span class="settings-item-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9ZM10 21h4"/></svg></span>
+            <div class="settings-item-copy"><div class="settings-item-title">Хабарландырулар</div><div class="settings-item-subtitle">Хат, топ және қоңырау тондары</div></div>
+          </article>
+          <article class="settings-item">
+            <span class="settings-item-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 9 9"/><path d="M12 3v6l4 2M17 4l3 3"/></svg></span>
+            <div class="settings-item-copy"><div class="settings-item-title">Сақтау орны және трафик</div><div class="settings-item-subtitle">Желі қолданысы, автоматты жүктеп алу</div></div>
+          </article>
+          <article class="settings-item">
+            <span class="settings-item-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 12h10M9 8h6M9 16h6"/><path d="M6 8h-1a3 3 0 0 0 0 6h1M18 8h1a3 3 0 0 1 0 6h-1"/></svg></span>
+            <div class="settings-item-copy"><div class="settings-item-title">Facebook және Instagram</div><div class="settings-item-subtitle">Көбірек клиент табу үшін байланыстырыңыз</div></div>
+          </article>
+          <article class="settings-item">
+            <span class="settings-item-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="2"/><path d="M12 7v11M7 10h10M8 20l4-6 4 6"/></svg></span>
+            <div class="settings-item-copy"><div class="settings-item-title">Қолжетімділік</div><div class="settings-item-subtitle">Контрастты арттыру, анимация</div></div>
+          </article>
+          <article class="settings-item">
+            <span class="settings-item-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.3 2.4 3.5 5.2 3.5 8.5s-1.2 6.1-3.5 8.5c-2.3-2.4-3.5-5.2-3.5-8.5S9.7 5.9 12 3.5Z"/></svg></span>
+            <div class="settings-item-copy"><div class="settings-item-title">Қолданба тілі</div><div class="settings-item-subtitle">Қазақ тілі (құрылғы тілі)</div></div>
+          </article>
+          <article class="settings-item">
+            <span class="settings-item-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M9.8 9a2.4 2.4 0 1 1 4.1 1.7c-1.2 1-1.9 1.3-1.9 2.8M12 17h.01"/></svg></span>
+            <div class="settings-item-copy"><div class="settings-item-title">Анықтама және пікір</div><div class="settings-item-subtitle">Көмек, бізге хабарласу, құпиялық саясаты</div></div>
+          </article>
+          <article class="settings-item">
+            <span class="settings-item-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="10" r="2.5"/><path d="M3 19a6 6 0 0 1 12 0M15 17a5 5 0 0 1 6 2"/></svg></span>
+            <div class="settings-item-copy"><div class="settings-item-title">Контакт шақыру</div></div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="calls-screen" aria-label="Қоңырау" aria-hidden="true">
+      <div class="calls-content">
+        <div class="calls-reference-wrap">
+          <img class="calls-reference" src="assets/calls-screen.jpg" alt="Қоңырау бөлімі">
+          <span class="calls-reference-cover" aria-hidden="true"></span>
+          <span class="calls-reference-action calls-reference-action-daryn" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6.8 4.8 9 4l2 4.3-2.1 1.7a14.4 14.4 0 0 0 5.1 5.1l1.7-2.1 4.3 2 .8 2.2a2 2 0 0 1-2.2 2.6C11.2 19 5 12.8 4.2 5.4a2 2 0 0 1 2.6-2.2Z"/></svg></span>
+          <span class="calls-reference-action calls-reference-action-ayan" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6.8 4.8 9 4l2 4.3-2.1 1.7a14.4 14.4 0 0 0 5.1 5.1l1.7-2.1 4.3 2 .8 2.2a2 2 0 0 1-2.2 2.6C11.2 19 5 12.8 4.2 5.4a2 2 0 0 1 2.6-2.2Z"/></svg></span>
+        </div>
+        <span class="calls-reference-empty-cover">Қоңыраулар жоқ</span>
+        <div class="calls-extension" aria-label="Қоңыраулар жалғасы">
+          <article class="calls-extra-call">
+            <img class="calls-extra-avatar" src="assets/avatar-1.jpg" alt="Аян Досым">
+            <div class="calls-extra-copy">
+              <div class="calls-extra-name">Аян Досым</div>
+              <div class="calls-extra-meta"><span class="call-direction">↗</span><span>Бүгін, 11:54</span></div>
+            </div>
+            <span class="calls-extra-action" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6.8 4.8 9 4l2 4.3-2.1 1.7a14.4 14.4 0 0 0 5.1 5.1l1.7-2.1 4.3 2 .8 2.2a2 2 0 0 1-2.2 2.6C11.2 19 5 12.8 4.2 5.4a2 2 0 0 1 2.6-2.2Z"/></svg></span>
+          </article>
+          <article class="calls-extra-call">
+            <img class="calls-extra-avatar" src="assets/avatar-1.jpg" alt="Аян Досым">
+            <div class="calls-extra-copy">
+              <div class="calls-extra-name">Аян Досым</div>
+              <div class="calls-extra-meta"><span class="call-direction missed">↙</span><span>Кеше, 22:18</span></div>
+            </div>
+            <span class="calls-extra-action" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6.8 4.8 9 4l2 4.3-2.1 1.7a14.4 14.4 0 0 0 5.1 5.1l1.7-2.1 4.3 2 .8 2.2a2 2 0 0 1-2.2 2.6C11.2 19 5 12.8 4.2 5.4a2 2 0 0 1 2.6-2.2Z"/></svg></span>
+          </article>
+          <article class="calls-extra-call">
+            <img class="calls-extra-avatar" src="assets/avatar-1.jpg" alt="Аян Досым">
+            <div class="calls-extra-copy">
+              <div class="calls-extra-name">Аян Досым</div>
+              <div class="calls-extra-meta"><span class="call-direction">↗</span><span>Кеше, 21:46</span></div>
+            </div>
+            <span class="calls-extra-action" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6.8 4.8 9 4l2 4.3-2.1 1.7a14.4 14.4 0 0 0 5.1 5.1l1.7-2.1 4.3 2 .8 2.2a2 2 0 0 1-2.2 2.6C11.2 19 5 12.8 4.2 5.4a2 2 0 0 1 2.6-2.2Z"/></svg></span>
+          </article>
+          <article class="calls-extra-call">
+            <img class="calls-extra-avatar" src="assets/avatar-1.jpg" alt="Аян Досым">
+            <div class="calls-extra-copy">
+              <div class="calls-extra-name">Аян Досым</div>
+              <div class="calls-extra-meta"><span class="call-direction">↗</span><span>Дүйсенбі, 19:30</span></div>
+            </div>
+            <span class="calls-extra-action" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6.8 4.8 9 4l2 4.3-2.1 1.7a14.4 14.4 0 0 0 5.1 5.1l1.7-2.1 4.3 2 .8 2.2a2 2 0 0 1-2.2 2.6C11.2 19 5 12.8 4.2 5.4a2 2 0 0 1 2.6-2.2Z"/></svg></span>
+          </article>
+          <div class="calls-extension-end" aria-hidden="true"></div>
+        </div>
+      </div>
+      <div class="calls-fixed-call" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="M6.8 4.8 9 4l2 4.3-2.1 1.7a14.4 14.4 0 0 0 5.1 5.1l1.7-2.1 4.3 2 .8 2.2a2 2 0 0 1-2.2 2.6C11.2 19 5 12.8 4.2 5.4a2 2 0 0 1 2.6-2.2Z"/><path d="M17 3.5v6M14 6.5h6"/></svg>
+      </div>
+      <button class="calls-plus-hit" aria-label="Қоңырау контактісін таңдау"></button>
+      <div class="calls-dialer-screen" aria-hidden="true">
+        <button class="calls-dialer-back" aria-label="Нөмір теруден шығу">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
+        </button>
+        <button class="calls-dialer-contact-add" aria-label="Жаңа контакт">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 20a6 6 0 0 0-12 0"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M16 11h6"/></svg>
+        </button>
+        <div class="calls-dialer-display" aria-live="polite"></div>
+        <div class="calls-dialer-status" aria-live="polite"></div>
+        <div class="calls-dialer-grid" role="group" aria-label="Нөмір теру пернетақтасы">
+          <button class="calls-dialer-key" data-digit="1" aria-label="1">1</button>
+          <button class="calls-dialer-key" data-digit="2" aria-label="2">2<small>ABC</small></button>
+          <button class="calls-dialer-key" data-digit="3" aria-label="3">3<small>DEF</small></button>
+          <button class="calls-dialer-key" data-digit="4" aria-label="4">4<small>GHI</small></button>
+          <button class="calls-dialer-key" data-digit="5" aria-label="5">5<small>JKL</small></button>
+          <button class="calls-dialer-key" data-digit="6" aria-label="6">6<small>MNO</small></button>
+          <button class="calls-dialer-key" data-digit="7" aria-label="7">7<small>PQRS</small></button>
+          <button class="calls-dialer-key" data-digit="8" aria-label="8">8<small>TUV</small></button>
+          <button class="calls-dialer-key" data-digit="9" aria-label="9">9<small>WXYZ</small></button>
+          <button class="calls-dialer-key" data-digit="*" aria-label="Жұлдызша">*</button>
+          <button class="calls-dialer-key" data-digit="0" aria-label="0">0<small>+</small></button>
+          <button class="calls-dialer-key" data-digit="#" aria-label="#">#</button>
+        </div>
+        <button class="calls-dialer-call" aria-label="Қоңырау шалу">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.8 4.8 9 4l2 4.3-2.1 1.7a14.4 14.4 0 0 0 5.1 5.1l1.7-2.1 4.3 2 .8 2.2a2 2 0 0 1-2.2 2.6C11.2 19 5 12.8 4.2 5.4a2 2 0 0 1 2.6-2.2Z"/></svg>
+        </button>
+        <button class="calls-dialer-message-hit" aria-label="Хабарлама жіберу">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H8l-4 4V5Z"/><path d="M8 9h8M8 12h5"/></svg>
+        </button>
+        <button class="calls-dialer-delete-hit" aria-label="Өшіру">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h14l4 6-4 6H3l-4-6 4-6Z"/><path d="m10 9 5 6M15 9l-5 6"/></svg>
+        </button>
+      </div>
+      <div class="calls-favorites-screen" aria-hidden="true">
+        <div class="calls-favorites-header">
+          <button class="calls-favorites-back" aria-label="Таңдаулылардан шығу">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
+          </button>
+          <h2 class="calls-favorites-title">Таңдаулылар</h2>
+        </div>
+        <input class="calls-favorites-search" type="search" placeholder="Таңдаулылардан іздеу..." aria-label="Таңдаулы контактілерді іздеу" autocomplete="off">
+        <div class="calls-favorites-list" role="list">
+          <div class="calls-favorites-status" role="status"></div>
+          <article class="calls-favorite-item" data-favorite="daryn">
+            <img class="calls-favorite-avatar" src="assets/avatar-6.jpg" alt="Дарын Карнов аватары">
+            <div class="calls-favorite-copy"><div class="calls-favorite-name">Дарын Карнов 🧍</div><div class="calls-favorite-meta">Қоңырау контакті</div></div>
+            <button class="calls-favorite-pin" aria-pressed="false">Бекіту</button>
+          </article>
+          <article class="calls-favorite-item" data-favorite="ayan">
+            <img class="calls-favorite-avatar" src="assets/avatar-1.jpg" alt="Аян Досым аватары">
+            <div class="calls-favorite-copy"><div class="calls-favorite-name">Аян Досым</div><div class="calls-favorite-meta">Қоңырау контакті</div></div>
+            <button class="calls-favorite-pin" aria-pressed="false">Бекіту</button>
+          </article>
+          <article class="calls-favorite-item" data-favorite="darkhan">
+            <img class="calls-favorite-avatar" src="assets/avatar-8.jpg" alt="Дархан аватары">
+            <div class="calls-favorite-copy"><div class="calls-favorite-name">Дархан</div><div class="calls-favorite-meta">Қоңырау контакті</div></div>
+            <button class="calls-favorite-pin" aria-pressed="false">Бекіту</button>
+          </article>
+          <article class="calls-favorite-item" data-favorite="kausar">
+            <img class="calls-favorite-avatar" src="assets/avatar-2.jpg" alt="Каусар аватары">
+            <div class="calls-favorite-copy"><div class="calls-favorite-name">Каусар</div><div class="calls-favorite-meta">Қоңырау контакті</div></div>
+            <button class="calls-favorite-pin" aria-pressed="false">Бекіту</button>
+          </article>
+          <article class="calls-favorite-item" data-favorite="papa">
+            <img class="calls-favorite-avatar" src="assets/avatar-7.jpg" alt="Папа аватары">
+            <div class="calls-favorite-copy"><div class="calls-favorite-name">Папа</div><div class="calls-favorite-meta">Қоңырау контакті</div></div>
+            <button class="calls-favorite-pin" aria-pressed="false">Бекіту</button>
+          </article>
+        </div>
+      </div>
+      <div class="calls-search-panel" aria-hidden="true">
+        <div class="calls-search-header">
+          <button class="calls-search-back" aria-label="Қоңырау іздеуінен шығу">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
+          </button>
+          <input class="calls-search-input" type="search" placeholder="Қоңырау шалатын контактіні іздеу" aria-label="Қоңырау шалатын контактіні іздеу" autocomplete="off">
+          <button class="calls-search-clear" aria-label="Іздеуді тазалау">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+          </button>
+        </div>
+        <div class="calls-search-results" role="list" aria-live="polite">
+          <div class="calls-search-empty"></div>
+          <article class="calls-search-contact" data-name="дархан">
+            <img class="calls-search-avatar" src="assets/avatar-8.jpg" alt="Дархан аватары">
+            <div class="calls-search-contact-copy"><div class="calls-search-contact-name">Дархан</div><div class="calls-search-contact-meta">Контакт</div></div>
+            <button class="calls-search-call" aria-label="Дарханға қоңырау шалу"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.8 4.8 9 4l2 4.3-2.1 1.7a14.4 14.4 0 0 0 5.1 5.1l1.7-2.1 4.3 2 .8 2.2a2 2 0 0 1-2.2 2.6C11.2 19 5 12.8 4.2 5.4a2 2 0 0 1 2.6-2.2Z"/></svg></button>
+          </article>
+          <article class="calls-search-contact" data-name="каусар">
+            <img class="calls-search-avatar" src="assets/avatar-2.jpg" alt="Каусар аватары">
+            <div class="calls-search-contact-copy"><div class="calls-search-contact-name">Каусар</div><div class="calls-search-contact-meta">Контакт</div></div>
+            <button class="calls-search-call" aria-label="Каусарға қоңырау шалу"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.8 4.8 9 4l2 4.3-2.1 1.7a14.4 14.4 0 0 0 5.1 5.1l1.7-2.1 4.3 2 .8 2.2a2 2 0 0 1-2.2 2.6C11.2 19 5 12.8 4.2 5.4a2 2 0 0 1 2.6-2.2Z"/></svg></button>
+          </article>
+          <article class="calls-search-contact" data-name="папа">
+            <img class="calls-search-avatar" src="assets/avatar-7.jpg" alt="Папа аватары">
+            <div class="calls-search-contact-copy"><div class="calls-search-contact-name">Папа</div><div class="calls-search-contact-meta">Контакт</div></div>
+            <button class="calls-search-call" aria-label="Папаға қоңырау шалу"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.8 4.8 9 4l2 4.3-2.1 1.7a14.4 14.4 0 0 0 5.1 5.1l1.7-2.1 4.3 2 .8 2.2a2 2 0 0 1-2.2 2.6C11.2 19 5 12.8 4.2 5.4a2 2 0 0 1 2.6-2.2Z"/></svg></button>
+          </article>
+          <article class="calls-search-contact" data-name="дарын карнов">
+            <img class="calls-search-avatar" src="assets/avatar-6.jpg" alt="Дарын Карнов аватары">
+            <div class="calls-search-contact-copy"><div class="calls-search-contact-name">Дарын Карнов 🧍</div><div class="calls-search-contact-meta">Контакт</div></div>
+            <button class="calls-search-call" aria-label="Дарын Карновқа қоңырау шалу"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.8 4.8 9 4l2 4.3-2.1 1.7a14.4 14.4 0 0 0 5.1 5.1l1.7-2.1 4.3 2 .8 2.2a2 2 0 0 1-2.2 2.6C11.2 19 5 12.8 4.2 5.4a2 2 0 0 1 2.6-2.2Z"/></svg></button>
+          </article>
+          <article class="calls-search-contact" data-name="аян досым">
+            <img class="calls-search-avatar" src="assets/avatar-1.jpg" alt="Аян Досым аватары">
+            <div class="calls-search-contact-copy"><div class="calls-search-contact-name">Аян Досым</div><div class="calls-search-contact-meta">Контакт</div></div>
+            <button class="calls-search-call" aria-label="Аян Досымға қоңырау шалу"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.8 4.8 9 4l2 4.3-2.1 1.7a14.4 14.4 0 0 0 5.1 5.1l1.7-2.1 4.3 2 .8 2.2a2 2 0 0 1-2.2 2.6C11.2 19 5 12.8 4.2 5.4a2 2 0 0 1 2.6-2.2Z"/></svg></button>
+          </article>
+        </div>
+      </div>
+      <button class="calls-menu-hit" data-action="calls-more" aria-label="Қосымша мәзір"></button>
+      <button class="calls-search-hit" aria-label="Қоңырау шалатын контактіні іздеу"></button>
+      <button class="calls-dialer-hit" aria-label="Қоңырау шалу пернетақтасын ашу"></button>
+      <button class="calls-unavailable-call-hit" aria-label="Қоңырау шалу"></button>
+      <button class="calls-unavailable-schedule-hit" aria-label="Қоңырауды жоспарлау"></button>
+      <button class="calls-favorites-hit" aria-label="Таңдаулыларды ашу"></button>
+      <nav class="calls-bottom-nav" aria-label="Негізгі навигация">
+        <button class="calls-bottom-button" data-call-nav="chats" aria-label="Чаттар">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8.5h16v10a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18.5v-10Z"/><path d="M3 5h18v3.5H3zM9 12h6"/></svg>
+          <span>Чаттар</span>
+        </button>
+        <button class="calls-bottom-button active" data-call-nav="calls" aria-label="Қоңырау">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.8 4.8 9 4l2 4.3-2.1 1.7a14.4 14.4 0 0 0 5.1 5.1l1.7-2.1 4.3 2 .8 2.2a2 2 0 0 1-2.2 2.6C11.2 19 5 12.8 4.2 5.4a2 2 0 0 1 2.6-2.2Z"/></svg>
+          <span>Қоңырау</span>
+        </button>
+        <button class="calls-bottom-button" data-call-nav="updates" aria-label="Жаңартулар">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/><path d="M19.5 4.5v5h-5M12 8v4l2.5 1.5"/></svg>
+          <span>Жаңартулар</span>
+        </button>
+      </nav>
+      <div class="calls-unavailable-screen" aria-hidden="true">
+        <button class="calls-unavailable-back" aria-label="Қоңырауларға қайту">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M15 5 8 12l7 7M8 12h11" />
+          </svg>
+        </button>
+      </div>
+      <div class="calls-contact-picker-screen" aria-hidden="true">
+        <input class="calls-contact-picker-search-input" type="search" aria-label="Аты, нөмірі, пайдаланушы аты бойынша іздеу" autocomplete="off">
+        <button class="calls-contact-picker-keypad-hit" aria-label="Пернетақтаны ашу"></button>
+        <button class="calls-contact-picker-call-hit" aria-label="Таңдалған контактілерге қоңырау шалу"></button>
+        <div class="calls-contact-picker-call-status" aria-live="polite"></div>
+        <div class="calls-contact-picker-results" role="list" aria-live="polite">
+          <div class="calls-contact-picker-empty"></div>
+          <div class="calls-contact-picker-result" data-name="айбек тамыр" role="listitem"><img src="assets/contact-almas.jpg" alt="Айбек Тамыр"><span>Айбек Тамыр</span></div>
+          <div class="calls-contact-picker-result" data-name="аян досым" role="listitem"><img src="assets/avatar-1.jpg" alt="Аян Досым"><span>Аян Досым</span></div>
+          <div class="calls-contact-picker-result" data-name="папа" role="listitem"><img src="assets/avatar-7.jpg" alt="Папа"><span>Папа</span></div>
+          <div class="calls-contact-picker-result" data-name="каусар" role="listitem"><img src="assets/avatar-2.jpg" alt="Каусар"><span>Каусар</span></div>
+          <div class="calls-contact-picker-result" data-name="айсұлу апай" role="listitem"><img src="assets/avatar-3.jpg" alt="Айсұлу Апай"><span>Айсұлу Апай</span></div>
+        </div>
+        <div class="calls-contact-picker-current" aria-hidden="true">
+          <img class="calls-contact-picker-current-avatar" src="assets/contact-almas.jpg" alt="Айбек Тамыр">
+          <span class="calls-contact-picker-current-name">Айбек Тамыр</span>
+        </div>
+        <button class="calls-contact-picker-select-row row-aibek selected" data-contact-name="Айбек Тамыр" data-contact-avatar="assets/contact-almas.jpg" aria-label="Айбек Тамырды таңдау"><span class="calls-contact-picker-selection-mark" aria-hidden="true"></span></button>
+        <button class="calls-contact-picker-select-row row-ayan" data-contact-name="Аян Досым" data-contact-avatar="assets/avatar-1.jpg" aria-label="Аян Досымды таңдау"><span class="calls-contact-picker-selection-mark" aria-hidden="true"></span></button>
+        <button class="calls-contact-picker-select-row row-papa" data-contact-name="Папа" data-contact-avatar="assets/avatar-7.jpg" aria-label="Папаны таңдау"><span class="calls-contact-picker-selection-mark" aria-hidden="true"></span></button>
+        <button class="calls-contact-picker-select-row row-mamazabr" data-contact-name="Мамазабр" data-contact-avatar="assets/avatar-4.jpg" aria-label="Мамазабрды таңдау"><span class="calls-contact-picker-selection-mark" aria-hidden="true"></span></button>
+        <button class="calls-contact-picker-select-row row-kausar" data-contact-name="Каусар" data-contact-avatar="assets/avatar-2.jpg" aria-label="Каусарды таңдау"><span class="calls-contact-picker-selection-mark" aria-hidden="true"></span></button>
+        <button class="calls-contact-picker-select-row row-aisulu" data-contact-name="Айсұлу Апай" data-contact-avatar="assets/avatar-3.jpg" aria-label="Айсұлу Апейді таңдау"><span class="calls-contact-picker-selection-mark" aria-hidden="true"></span></button>
+        <button class="calls-contact-picker-back" aria-label="Қоңырауларға қайту"></button>
+      </div>
+    </section>
+
+    <section class="contacts-screen" aria-label="Контакт таңдау" aria-hidden="true">
+      <img class="contacts-reference" src="assets/contacts-screen.jpg" alt="Контакт таңдау беті">
+      <span class="contact-count-cover" aria-hidden="true"></span>
+      <input class="contact-search-input" type="search" placeholder="Іздеу..." aria-label="Контактілерді іздеу" autocomplete="off">
+      <button class="contact-hit contact-back" aria-label="Артқа қайту"></button>
+      <button class="contact-hit contact-search" aria-label="Контактілерді іздеу"></button>
+      <button class="contact-hit contact-menu" aria-label="Қосымша мәзір"></button>
+      <button class="contact-hit contact-new-contact-hit" aria-label="Жаңа контакт"></button>
+      <button class="contact-hit contact-unavailable-event-hit" aria-label="Жаңа іс-шара"></button>
+      <button class="contact-hit contact-unavailable-broadcast-hit" aria-label="Компания тарататын жаңа хат"></button>
+      <div class="contacts-list-overlay">
+        <article class="contact-item" data-name="вы сіз">
+          <img class="contact-avatar" src="assets/contact-almas.jpg" alt="Өзіңіздің контактіңіздің суреті">
+          <div class="contact-copy">
+            <div class="contact-name">Вы</div>
+            <div class="contact-subtitle">Өзіңізге хат жазу</div>
+          </div>
+          <div class="contact-item-actions" aria-hidden="true">
+            <span class="contact-item-action"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6.8 4.8 9 4l2 4.3-2.1 1.7a14.4 14.4 0 0 0 5.1 5.1l1.7-2.1 4.3 2 .8 2.2a2 2 0 0 1-2.2 2.6C11.2 19 5 12.8 4.2 5.4a2 2 0 0 1 2.6-2.2Z"/></svg></span>
+            <span class="contact-item-action"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7.5h10.5A2.5 2.5 0 0 1 17 10v4a2.5 2.5 0 0 1-2.5 2.5H9l-4 3v-3.2A2.5 2.5 0 0 1 2.5 14V10A2.5 2.5 0 0 1 4 7.5Z"/><path d="m17 10 4-2v8l-4-2"/></svg></span>
+          </div>
+        </article>
+      </div>
+      <div class="contacts-unavailable-screen" aria-hidden="true">
+        <button class="contacts-unavailable-back" aria-label="Плюс бөліміне қайту">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M15 5 8 12l7 7M8 12h11" />
+          </svg>
+        </button>
+      </div>
+      <div class="contacts-new-contact-screen" aria-hidden="true">
+        <button class="contacts-new-contact-back" aria-label="Плюс бөліміне қайту"></button>
+        <input class="contacts-new-contact-input contacts-new-contact-first" type="text" aria-label="Аты" placeholder="Аты" autocomplete="given-name">
+        <input class="contacts-new-contact-input contacts-new-contact-last" type="text" aria-label="Тегі" placeholder="Тегі" autocomplete="family-name">
+        <input class="contacts-new-contact-input contacts-new-contact-username" type="text" aria-label="Пайдаланушы аты" placeholder="Пайдаланушы аты" autocomplete="username">
+        <input class="contacts-new-contact-phone" type="tel" aria-label="Телефон" placeholder="Телефон" autocomplete="tel">
+        <p class="contacts-new-contact-error" aria-live="polite"></p>
+        <button class="contacts-new-contact-save" aria-label="Сақтау">Сақтау</button>
+      </div>
+    </section>
+
+    <section class="camera-screen" aria-label="Камера" aria-hidden="true">
+      <video class="camera-video" autoplay playsinline muted></video>
+      <div class="camera-topbar">
+        <button class="camera-close" aria-label="Камераны жабу">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17"/></svg>
+        </button>
+      </div>
+      <p class="camera-message">Камераға рұқсат беріңіз</p>
+    </section>
+  </main>
+
+  <script>
+    const search = document.querySelector('.search');
+    const chatList = document.querySelector('.chat-list');
+    const chats = [...document.querySelectorAll('.chat')];
+    const selfContactResult = document.querySelector('.self-contact-result');
+    const filters = [...document.querySelectorAll('.filter')];
+    let selectedFilter = 'all';
+
+    function refreshChats() {
+      const query = search.value.trim().toLocaleLowerCase();
+      const matchesSelfContact = Boolean(query) && selfContactResult.dataset.name.includes(query);
+      const showSelfContact = matchesSelfContact && selectedFilter === 'all';
+      selfContactResult.classList.toggle('show', showSelfContact);
+      chatList.classList.toggle('show-self-contact', showSelfContact);
+      chats.forEach(chat => {
+        const matchesSearch = !query || chat.dataset.name.includes(query);
+        const kinds = chat.dataset.kind.split(' ');
+        const matchesFilter = selectedFilter === 'all' || kinds.includes(selectedFilter);
+        chat.classList.toggle('hidden', !(matchesSearch && matchesFilter));
+      });
+    }
+
+    search.addEventListener('input', refreshChats);
+    filters.forEach(filter => filter.addEventListener('click', () => {
+      selectedFilter = filter.dataset.filter;
+      filters.forEach(item => item.classList.toggle('active', item === filter));
+      refreshChats();
+    }));
+
+    const chatScreen = document.querySelector('.chat-screen');
+    const chatMessageInput = document.querySelector('.chat-message-input');
+    const chatBackHit = document.querySelector('.chat-back-hit');
+    const chatContactName = document.querySelector('.chat-contact-name');
+    const chatContactAvatar = document.querySelector('.chat-contact-avatar');
+    const appShell = document.querySelector('.app');
+    const updatesScreen = document.querySelector('.updates-screen');
+    const updatesUnavailableScreen = document.querySelector('.updates-unavailable-screen');
+    const updatesUnavailableBack = document.querySelector('.updates-unavailable-back');
+
+    function openChatScreen(chat) {
+      appShell.scrollTop = 0;
+      appShell.scrollLeft = 0;
+      chatScreen.classList.add('active');
+      chatScreen.setAttribute('aria-hidden', 'false');
+      chatMessageInput.value = '';
+      const isSelfContact = chat === selfContactResult;
+      chatContactName.textContent = isSelfContact
+        ? chat.querySelector('.contact-name')?.textContent.trim() || 'Вы'
+        : chat.querySelector('.chat-title, .contact-name')?.textContent.trim() || 'Айбын';
+      const sourceAvatar = chat.querySelector('.avatar, .contact-avatar');
+      if (sourceAvatar) {
+        chatContactAvatar.src = sourceAvatar.src;
+        chatContactAvatar.alt = `${chatContactName.textContent} аватары`;
+      }
+    }
+
+    function closeChatScreen() {
+      chatScreen.classList.remove('active');
+      chatScreen.setAttribute('aria-hidden', 'true');
+      chatMessageInput.blur();
+      appShell.scrollTop = 0;
+      appShell.scrollLeft = 0;
+    }
+
+    chats.forEach(chat => chat.addEventListener('click', () => openChatScreen(chat)));
+    selfContactResult.addEventListener('click', () => openChatScreen(selfContactResult));
+    chatBackHit.addEventListener('click', closeChatScreen);
+    chatScreen.querySelectorAll('[data-chat-action]').forEach(button => {
+      if (button === chatBackHit) return;
+      button.addEventListener('click', () => {
+        if (button.dataset.chatAction === 'mic') return;
+        chatMessageInput.blur();
+      });
+    });
+
+    function closeUpdates() {
+      updatesScreen.classList.remove('active');
+      updatesScreen.classList.remove('unavailable');
+      updatesScreen.setAttribute('aria-hidden', 'true');
+      updatesUnavailableScreen.setAttribute('aria-hidden', 'true');
+      appShell.classList.remove('updates-active');
+    }
+
+    function openUpdates() {
+      closeCalls();
+      appShell.scrollTop = 0;
+      appShell.scrollLeft = 0;
+      updatesScreen.classList.add('active', 'unavailable');
+      updatesScreen.setAttribute('aria-hidden', 'false');
+      updatesUnavailableScreen.setAttribute('aria-hidden', 'false');
+      appShell.classList.add('updates-active');
+    }
+
+    const callsScreen = document.querySelector('.calls-screen');
+    const navButtons = [...document.querySelectorAll('.nav-button')];
+    const callsSearchHit = document.querySelector('.calls-search-hit');
+    const callsSearchPanel = document.querySelector('.calls-search-panel');
+    const callsSearchBack = document.querySelector('.calls-search-back');
+    const callsSearchInput = document.querySelector('.calls-search-input');
+    const callsSearchClear = document.querySelector('.calls-search-clear');
+    const callsSearchEmpty = document.querySelector('.calls-search-empty');
+    const callsSearchContacts = [...document.querySelectorAll('.calls-search-contact')];
+    const callsDialerHit = document.querySelector('.calls-dialer-hit');
+    const callsDialerScreen = document.querySelector('.calls-dialer-screen');
+    const callsDialerBack = document.querySelector('.calls-dialer-back');
+    const callsDialerDisplay = document.querySelector('.calls-dialer-display');
+    const callsDialerStatus = document.querySelector('.calls-dialer-status');
+    const callsDialerKeys = [...document.querySelectorAll('.calls-dialer-key')];
+    const callsDialerCall = document.querySelector('.calls-dialer-call');
+    const callsDialerDeleteHit = document.querySelector('.calls-dialer-delete-hit');
+    const callsFavoritesHit = document.querySelector('.calls-favorites-hit');
+    const callsFavoritesScreen = document.querySelector('.calls-favorites-screen');
+    const callsFavoritesBack = document.querySelector('.calls-favorites-back');
+    const callsFavoritesList = document.querySelector('.calls-favorites-list');
+    const callsFavoritesStatus = document.querySelector('.calls-favorites-status');
+    const callsFavoriteItems = [...document.querySelectorAll('.calls-favorite-item')];
+    const callsFavoritesSearch = document.querySelector('.calls-favorites-search');
+    const callsUnavailableCallHit = document.querySelector('.calls-unavailable-call-hit');
+    const callsUnavailableScheduleHit = document.querySelector('.calls-unavailable-schedule-hit');
+    const callsUnavailableScreen = document.querySelector('.calls-unavailable-screen');
+    const callsUnavailableBack = document.querySelector('.calls-unavailable-back');
+    const callsPlusHit = document.querySelector('.calls-plus-hit');
+    const callsContactPickerScreen = document.querySelector('.calls-contact-picker-screen');
+    const callsContactPickerBack = document.querySelector('.calls-contact-picker-back');
+    const callsContactPickerInput = document.querySelector('.calls-contact-picker-search-input');
+    const callsContactPickerKeypadHit = document.querySelector('.calls-contact-picker-keypad-hit');
+    const callsContactPickerCallHit = document.querySelector('.calls-contact-picker-call-hit');
+    const callsContactPickerCallStatus = document.querySelector('.calls-contact-picker-call-status');
+    const callsContactPickerEmpty = document.querySelector('.calls-contact-picker-empty');
+    const callsContactPickerResults = [...document.querySelectorAll('.calls-contact-picker-result')];
+    const callsContactPickerSelectRows = [...document.querySelectorAll('.calls-contact-picker-select-row')];
+    const callsContactPickerCurrentAvatar = document.querySelector('.calls-contact-picker-current-avatar');
+    const callsContactPickerCurrentName = document.querySelector('.calls-contact-picker-current-name');
+    const callsFavoritesStorageKey = 'whatsapp-calls-favorites';
+    let dialerNumber = '';
+
+    function refreshCallsSearch() {
+      const query = callsSearchInput.value.trim().toLocaleLowerCase();
+      const matches = callsSearchContacts.filter(item => {
+        const matchesQuery = !query || item.dataset.name.includes(query);
+        item.classList.toggle('hidden', !matchesQuery);
+        return matchesQuery;
+      });
+
+      callsSearchEmpty.hidden = matches.length > 0;
+      callsSearchEmpty.textContent = query
+        ? 'Контакт табылмады'
+        : 'Қоңырау шалатын контактіні таңдаңыз немесе атымен іздеңіз';
+    }
+
+    function resetCallsSearch() {
+      callsScreen.classList.remove('searching');
+      callsSearchPanel.setAttribute('aria-hidden', 'true');
+      callsSearchInput.value = '';
+      callsSearchContacts.forEach(item => item.classList.remove('hidden'));
+      callsSearchEmpty.hidden = false;
+      callsSearchEmpty.textContent = 'Қоңырау шалатын контактіні таңдаңыз немесе атымен іздеңіз';
+    }
+
+    function openCallsSearch() {
+      callsScreen.classList.add('searching');
+      callsSearchPanel.setAttribute('aria-hidden', 'false');
+      callsSearchInput.value = '';
+      refreshCallsSearch();
+      callsSearchInput.focus();
+    }
+
+    function closeCallsSearch() {
+      resetCallsSearch();
+    }
+
+    function formatDialerNumber(value) {
+      const digits = value.replace(/\D/g, '');
+      if (digits.length === 11 && digits.startsWith('7')) {
+        return `+7 ${digits.slice(1, 4)} ${digits.slice(4, 7)} ${digits.slice(7, 11)}`;
+      }
+      return value;
+    }
+
+    function refreshCallsDialerDisplay() {
+      const digits = dialerNumber.replace(/\D/g, '');
+      callsDialerDisplay.textContent = formatDialerNumber(dialerNumber);
+      callsDialerStatus.innerHTML = digits.length === 11 && digits.startsWith('7')
+        ? 'WhatsApp-та жоқ · <span class="invite-link">Шақыру</span>'
+        : '';
+    }
+
+    function resetCallsDialer() {
+      callsScreen.classList.remove('dialing');
+      callsDialerScreen.setAttribute('aria-hidden', 'true');
+      dialerNumber = '';
+      callsDialerDisplay.textContent = '';
+      callsDialerStatus.textContent = '';
+    }
+
+    function openCallsDialer() {
+      closeCallsContactPicker();
+      resetCallsSearch();
+      callsScreen.classList.add('dialing');
+      callsDialerScreen.setAttribute('aria-hidden', 'false');
+      dialerNumber = '';
+      callsDialerDisplay.textContent = '';
+    }
+
+    function closeCallsDialer() {
+      resetCallsDialer();
+    }
+
+    function getPinnedCallsFavorites() {
+      try {
+        const stored = JSON.parse(localStorage.getItem(callsFavoritesStorageKey) || '[]');
+        return Array.isArray(stored) ? stored : [];
+      } catch (error) {
+        return [];
+      }
+    }
+
+    function savePinnedCallsFavorites(pinned) {
+      try {
+        localStorage.setItem(callsFavoritesStorageKey, JSON.stringify(pinned));
+      } catch (error) {
+        // The UI still works when storage is unavailable.
+      }
+    }
+
+    function refreshPinnedCallsInRecent() {
+      const callsContent = document.querySelector('.calls-content');
+      const recentList = document.querySelector('.calls-extension');
+      if (!callsContent || !recentList) return;
+
+      let pinnedTop = callsContent.querySelector('.calls-pinned-top');
+      if (!pinnedTop) {
+        pinnedTop = document.createElement('div');
+        pinnedTop.className = 'calls-pinned-top';
+        pinnedTop.setAttribute('aria-label', 'Бекітілген таңдаулы контактілер');
+        callsContent.insertBefore(pinnedTop, callsContent.firstChild);
+      }
+      pinnedTop.replaceChildren();
+
+      const template = recentList.querySelector('.calls-extra-call');
+      if (!template) return;
+
+      getPinnedCallsFavorites().forEach(key => {
+        const favorite = callsFavoriteItems.find(item => item.dataset.favorite === key);
+        if (!favorite) return;
+
+        const row = template.cloneNode(true);
+        row.classList.add('pinned-favorite-call');
+        const avatar = row.querySelector('.calls-extra-avatar');
+        const name = row.querySelector('.calls-extra-name');
+        const meta = row.querySelector('.calls-extra-meta');
+        const favoriteAvatar = favorite.querySelector('.calls-favorite-avatar');
+        const favoriteName = favorite.querySelector('.calls-favorite-name');
+
+        avatar.src = favoriteAvatar.src;
+        avatar.alt = favoriteName.textContent.trim();
+        name.textContent = favoriteName.textContent.trim();
+        meta.innerHTML = '<span class="call-direction">★</span><span>Таңдаулылардан бекітілді</span>';
+        pinnedTop.append(row);
+      });
+      pinnedTop.hidden = !pinnedTop.children.length;
+    }
+
+    function refreshCallsFavorites() {
+      const pinned = getPinnedCallsFavorites();
+      const pinnedItems = [];
+      const regularItems = [];
+
+      callsFavoriteItems.forEach(item => {
+        const isPinned = pinned.includes(item.dataset.favorite);
+        item.classList.toggle('pinned', isPinned);
+        const pinButton = item.querySelector('.calls-favorite-pin');
+        pinButton.textContent = isPinned ? 'Бекітілді' : 'Бекіту';
+        pinButton.setAttribute('aria-pressed', String(isPinned));
+        const query = callsFavoritesSearch ? callsFavoritesSearch.value.trim().toLocaleLowerCase() : '';
+        const name = item.querySelector('.calls-favorite-name').textContent.toLocaleLowerCase();
+        item.classList.toggle('search-hidden', Boolean(query) && !name.includes(query));
+        (isPinned ? pinnedItems : regularItems).push(item);
+      });
+
+      [...pinnedItems, ...regularItems].forEach(item => callsFavoritesList.append(item));
+      refreshPinnedCallsInRecent();
+      callsFavoritesStatus.textContent = pinned.length
+        ? `${pinned.length} контакт таңдаулы ретінде бекітілді`
+        : 'Үздік контактіні бекіту үшін «Бекіту» батырмасын басыңыз';
+    }
+
+    function resetCallsFavorites() {
+      callsScreen.classList.remove('favorites-view');
+      callsFavoritesScreen.setAttribute('aria-hidden', 'true');
+    }
+
+    function closeCallsUnavailable() {
+      callsScreen.classList.remove('unavailable');
+      callsUnavailableScreen.setAttribute('aria-hidden', 'true');
+    }
+
+    function closeCallsContactPicker() {
+      callsScreen.classList.remove('contact-picker');
+      callsScreen.classList.remove('contact-picker-searching');
+      callsScreen.classList.remove('selection-changed');
+      callsScreen.classList.remove('call-started');
+      callsContactPickerInput.value = '';
+      callsContactPickerResults.forEach(item => item.classList.remove('hidden'));
+      callsContactPickerSelectRows.forEach(item => item.classList.toggle('selected', item.dataset.contactName === 'Айбек Тамыр'));
+      callsContactPickerCurrentAvatar.src = 'assets/contact-almas.jpg';
+      callsContactPickerCurrentName.textContent = 'Айбек Тамыр';
+      callsContactPickerEmpty.textContent = '';
+      callsContactPickerScreen.setAttribute('aria-hidden', 'true');
+    }
+
+    function selectCallsContactPickerContact(name, avatar) {
+      callsScreen.classList.add('selection-changed');
+      const row = callsContactPickerSelectRows.find(item => item.dataset.contactName === name);
+      if (!row) return;
+      row.classList.toggle('selected');
+      callsContactPickerCurrentAvatar.src = avatar;
+      callsContactPickerCurrentAvatar.alt = name;
+      callsContactPickerCurrentName.textContent = name;
+    }
+
+    function callSelectedContactPickerContacts() {
+      const selected = callsContactPickerSelectRows.filter(row => row.classList.contains('selected'));
+      callsScreen.classList.add('call-started');
+      callsContactPickerCallStatus.textContent = selected.length
+        ? `${selected.length} контакт таңдалды — қоңырау шалынуда...`
+        : 'Алдымен контакт таңдаңыз';
+    }
+
+    function refreshCallsContactPickerSearch() {
+      const query = callsContactPickerInput.value.trim().toLocaleLowerCase();
+      const matches = callsContactPickerResults.filter(item => {
+        const matchesQuery = !query || item.dataset.name.includes(query);
+        item.classList.toggle('hidden', !matchesQuery);
+        return matchesQuery;
+      });
+      const hasQuery = Boolean(query);
+      callsScreen.classList.toggle('contact-picker-searching', hasQuery);
+      callsContactPickerEmpty.hidden = !hasQuery || matches.length > 0;
+      callsContactPickerEmpty.textContent = matches.length > 0
+        ? ''
+        : 'Контакт табылмады';
+    }
+
+    function openCallsUnavailable() {
+      closeCallsContactPicker();
+      resetCallsSearch();
+      resetCallsDialer();
+      resetCallsFavorites();
+      closeMoreMenu();
+      callsScreen.classList.add('active', 'unavailable');
+      callsScreen.setAttribute('aria-hidden', 'false');
+      callsUnavailableScreen.setAttribute('aria-hidden', 'false');
+    }
+
+    function openCallsContactPicker() {
+      closeCallsUnavailable();
+      resetCallsSearch();
+      resetCallsDialer();
+      resetCallsFavorites();
+      closeMoreMenu();
+      callsContactPickerInput.value = '';
+      refreshCallsContactPickerSearch();
+      callsScreen.classList.add('active', 'contact-picker');
+      callsScreen.setAttribute('aria-hidden', 'false');
+      callsContactPickerScreen.setAttribute('aria-hidden', 'false');
+    }
+
+    function openCallsFavorites() {
+      resetCallsSearch();
+      resetCallsDialer();
+      callsScreen.classList.add('favorites-view');
+      callsFavoritesScreen.setAttribute('aria-hidden', 'false');
+      refreshCallsFavorites();
+    }
+
+    function closeCallsFavorites() {
+      resetCallsFavorites();
+    }
+
+    function closeCalls() {
+      closeCallsUnavailable();
+      closeCallsContactPicker();
+      resetCallsSearch();
+      resetCallsDialer();
+      resetCallsFavorites();
+      callsScreen.classList.remove('active');
+      callsScreen.setAttribute('aria-hidden', 'true');
+      appShell.scrollTop = 0;
+      appShell.scrollLeft = 0;
+    }
+
+    function openCalls() {
+      closeUpdates();
+      closeCallsUnavailable();
+      closeCallsContactPicker();
+      appShell.scrollTop = 0;
+      appShell.scrollLeft = 0;
+      resetCallsSearch();
+      resetCallsDialer();
+      resetCallsFavorites();
+      callsScreen.classList.add('active');
+      callsScreen.setAttribute('aria-hidden', 'false');
+    }
+
+    navButtons.forEach(button => button.addEventListener('click', () => {
+      navButtons.forEach(item => item.classList.toggle('active', item === button));
+      if (button.dataset.nav === 'calls') openCalls();
+      else if (button.dataset.nav === 'updates') openUpdates();
+      else {
+        closeCalls();
+        closeUpdates();
+      }
+    }));
+
+    callsScreen.querySelectorAll('[data-call-nav]').forEach(button => button.addEventListener('click', () => {
+      const target = button.dataset.callNav;
+      navButtons.forEach(item => item.classList.toggle('active', item.dataset.nav === target));
+      if (target === 'calls') openCalls();
+      else if (target === 'updates') openUpdates();
+      else {
+        closeCalls();
+        closeUpdates();
+      }
+    }));
+
+    callsSearchHit.addEventListener('click', openCallsSearch);
+    callsSearchBack.addEventListener('click', closeCallsSearch);
+    callsSearchInput.addEventListener('input', refreshCallsSearch);
+    callsSearchClear.addEventListener('click', () => {
+      callsSearchInput.value = '';
+      refreshCallsSearch();
+      callsSearchInput.focus();
+    });
+    callsSearchInput.addEventListener('keydown', event => {
+      if (event.key === 'Escape') closeCallsSearch();
+    });
+    callsSearchContacts.forEach(item => {
+      item.querySelector('.calls-search-call').addEventListener('click', () => {
+        openCallsUnavailable();
+      });
+    });
+
+    callsDialerHit.addEventListener('click', openCallsDialer);
+    callsUnavailableCallHit.addEventListener('click', openCallsUnavailable);
+    callsUnavailableScheduleHit.addEventListener('click', openCallsUnavailable);
+    callsUnavailableBack.addEventListener('click', closeCallsUnavailable);
+    updatesUnavailableBack.addEventListener('click', () => {
+      closeUpdates();
+      closeCalls();
+      navButtons.forEach(item => item.classList.toggle('active', item.dataset.nav === 'chats'));
+    });
+    callsPlusHit.addEventListener('click', openCallsUnavailable);
+    callsContactPickerBack.addEventListener('click', closeCallsContactPicker);
+    callsContactPickerInput.addEventListener('input', refreshCallsContactPickerSearch);
+    callsContactPickerKeypadHit.addEventListener('click', openCallsDialer);
+    callsContactPickerCallHit.addEventListener('click', callSelectedContactPickerContacts);
+    callsContactPickerSelectRows.forEach(row => row.addEventListener('click', () => {
+      selectCallsContactPickerContact(row.dataset.contactName, row.dataset.contactAvatar);
+    }));
+    callsContactPickerResults.forEach(item => item.addEventListener('click', () => {
+      selectCallsContactPickerContact(item.querySelector('span').textContent.trim(), item.querySelector('img').getAttribute('src'));
+    }));
+    callsDialerBack.addEventListener('click', closeCallsDialer);
+    callsDialerKeys.forEach(key => key.addEventListener('click', () => {
+      dialerNumber += key.dataset.digit;
+      refreshCallsDialerDisplay();
+    }));
+    callsDialerDeleteHit.addEventListener('click', () => {
+      dialerNumber = dialerNumber.slice(0, -1);
+      refreshCallsDialerDisplay();
+    });
+    callsDialerCall.addEventListener('click', () => {
+      if (dialerNumber) {
+        openCallsUnavailable();
+      } else {
+        callsDialerDisplay.textContent = 'Нөмір енгізіңіз';
+      }
+    });
+    callsFavoritesHit.addEventListener('click', openCallsFavorites);
+    callsFavoritesBack.addEventListener('click', closeCallsFavorites);
+    callsFavoritesSearch.addEventListener('input', refreshCallsFavorites);
+    callsFavoriteItems.forEach(item => item.querySelector('.calls-favorite-pin').addEventListener('click', () => {
+      const pinned = getPinnedCallsFavorites();
+      const key = item.dataset.favorite;
+      const next = pinned.includes(key) ? pinned.filter(value => value !== key) : [...pinned, key];
+      savePinnedCallsFavorites(next);
+      refreshCallsFavorites();
+    }));
+
+    const contactsScreen = document.querySelector('.contacts-screen');
+    const plusButton = document.querySelector('.float-button.plus');
+    const backButton = document.querySelector('.contact-back');
+    const contactSearchButton = document.querySelector('.contact-search');
+    const contactSearchInput = document.querySelector('.contact-search-input');
+    const contactMenuButton = document.querySelector('.contact-menu');
+    const contactItems = [...document.querySelectorAll('.contact-item')];
+    const contactUnavailableEventHit = document.querySelector('.contact-unavailable-event-hit');
+    const contactUnavailableBroadcastHit = document.querySelector('.contact-unavailable-broadcast-hit');
+    const contactsUnavailableScreen = document.querySelector('.contacts-unavailable-screen');
+    const contactsUnavailableBack = document.querySelector('.contacts-unavailable-back');
+    const contactNewContactHit = document.querySelector('.contact-new-contact-hit');
+    const contactsNewContactScreen = document.querySelector('.contacts-new-contact-screen');
+    const contactsNewContactBack = document.querySelector('.contacts-new-contact-back');
+    const contactsNewContactFirst = document.querySelector('.contacts-new-contact-first');
+    const contactsNewContactLast = document.querySelector('.contacts-new-contact-last');
+    const contactsNewContactUsername = document.querySelector('.contacts-new-contact-username');
+    const contactsNewContactPhone = document.querySelector('.contacts-new-contact-phone');
+    const contactsNewContactSave = document.querySelector('.contacts-new-contact-save');
+    const contactsNewContactError = document.querySelector('.contacts-new-contact-error');
+    const contactsStorageKey = 'whatsapp-saved-contacts-v2';
+    const cameraButton = document.querySelector('[data-action="camera"]');
+    const cameraScreen = document.querySelector('.camera-screen');
+    const cameraVideo = document.querySelector('.camera-video');
+    const cameraMessage = document.querySelector('.camera-message');
+    const cameraClose = document.querySelector('.camera-close');
+    const moreButton = document.querySelector('[data-action="more"]');
+    const callsMoreButton = document.querySelector('[data-action="calls-more"]');
+    const moreMenu = document.querySelector('.more-menu');
+    const moreBackdrop = document.querySelector('.more-backdrop');
+    const settingsScreen = document.querySelector('.settings-screen');
+    const settingsBack = document.querySelector('.settings-back');
+    const settingsReferenceBack = document.querySelector('.settings-reference-back');
+    const settingsReferenceSearch = document.querySelector('.settings-reference-search');
+    const settingsReferenceSearchInput = document.querySelector('.settings-reference-search-input');
+    const settingsSearchClear = document.querySelector('.settings-search-clear');
+    const settingsSearchResult = document.querySelector('.settings-search-result');
+    const settingsFilteredRow = document.querySelector('.settings-filtered-row');
+    const settingsSearchResults = document.querySelector('.settings-search-results');
+    const settingsSearchCategoryIcon = document.querySelector('.settings-search-category-icon');
+    const settingsSearchCategoryTitle = document.querySelector('.settings-search-category-title');
+    const settingsSearchItems = document.querySelector('.settings-search-items');
+    const settingsReferenceScroll = document.querySelector('.settings-reference-scroll');
+    const settingsReferenceImage = document.querySelector('.settings-reference-image');
+    const settingsIndex = [
+      { label: 'Байланысқан құрылғылар', keywords: ['байланыс', 'құрылғы', 'устройство'], asset: 'linked-devices', offset: 365, results: ['Құрылғыны байланыстыру', 'Байланысқан құрылғылар', 'Жаңа құрылғыны байланыстыру'] },
+      { label: 'Meta Verified', keywords: ['meta', 'verified'], asset: 'meta-verified', offset: 492, results: ['Meta Verified', 'Расталған таңбелгі', 'Артықшылықтарды алу'] },
+      { label: 'Аккаунт', keywords: ['аккаунт', 'account'], asset: 'account', offset: 650, results: ['Аккаунт қосу', 'Телефон нөмірін өзгерту', 'Аккаунтты жою', 'Электрондық пошта', 'Кіру кілттері', 'Құпиясөз', 'Аккаунт туралы мәліметті сұрау', 'Қауіпсіздік хабарландырулары', 'Екі сатылы растау', 'Пайдаланушы аты', 'Есепті сұрау'] },
+      { label: 'Құпиялық', keywords: ['құпия', 'құпиялық', 'приват', 'privacy'], asset: 'privacy', offset: 777, results: ['Соңғы рет болған уақыты және желіде', 'Профиль суреті', 'Ақпарат', 'Статус', 'Топтар', 'Тікелей эфирдегі орналасу', 'Бұғатталған контактілер', 'Құпиялылықты тексеру'] },
+      { label: 'Тізімдер', keywords: ['тізім', 'список', 'list'], asset: 'lists', offset: 900, results: ['Тізім жасау', 'Тізімдерді басқару', 'Таңдаулылар'] },
+      { label: 'Чаттар', keywords: ['чат', 'chat'], asset: 'chats', offset: 1027, results: ['Тақырып', 'Чат фоны', 'Чат тарихы', 'Чаттың сақтық көшірмесі'] },
+      { label: 'Іс-шаралар', keywords: ['іс-шара', 'ісшара', 'меропр'], asset: 'events', offset: 1150, results: ['Іс-шараларды көру', 'Іс-шараларды реттеу', 'Күнтізбе'] },
+      { label: 'Хабарландырулар', keywords: ['хабар', 'уведом', 'notification'], asset: 'notifications', offset: 1275, results: ['Хабарландыру дыбысы', 'Топ хабарландырулары', 'Қоңырау хабарландырулары', 'Жоғары басымдықты хабарландырулар'] },
+      { label: 'Сақтау орны және трафик', keywords: ['сақтау', 'трафик', 'память', 'storage'], asset: 'storage', offset: 1403, results: ['Желі қолданысы', 'Сақтау орнын басқару', 'Автоматты жүктеп алу'] },
+      { label: 'Facebook және Instagram', keywords: ['facebook', 'instagram'], asset: 'facebook-instagram', offset: 1528, results: ['Facebook-ке байланыстыру', 'Instagram-ға байланыстыру', 'Көбірек клиент табу'] },
+      { label: 'Қолжетімділік', keywords: ['қолжет', 'доступ', 'accessibility'], asset: 'accessibility', offset: 1654, results: ['Контрастты арттыру', 'Анимация', 'Экрандағы мәтін'] },
+      { label: 'Қолданба тілі', keywords: ['тіл', 'язык', 'language'], asset: 'app-language', offset: 1782, results: ['Қазақ тілі', 'Қолданба тілін өзгерту', 'Құрылғы тілі'] },
+      { label: 'Анықтама және пікір', keywords: ['анықтама', 'көмек', 'help'], asset: 'help-feedback', offset: 1907, results: ['Анықтама орталығы', 'Бізге хабарласу', 'Құпиялық саясаты'] },
+      { label: 'Контакт шақыру', keywords: ['контакт', 'шақыру', 'приглас'], asset: 'invite-contact', offset: 2035, results: ['Контактілерді шақыру', 'Достарыңызға WhatsApp туралы айтыңыз'] }
+    ];
+    let cameraStream = null;
+
+    function openContacts() {
+      closeContactsUnavailable();
+      closeNewContact();
+      contactsScreen.classList.add('active');
+      contactsScreen.setAttribute('aria-hidden', 'false');
+    }
+
+    function closeContactsUnavailable() {
+      contactsScreen.classList.remove('unavailable');
+      contactsUnavailableScreen.setAttribute('aria-hidden', 'true');
+    }
+
+    function openContactsUnavailable() {
+      closeNewContact();
+      contactsScreen.classList.add('active', 'unavailable');
+      contactsScreen.setAttribute('aria-hidden', 'false');
+      contactsUnavailableScreen.setAttribute('aria-hidden', 'false');
+    }
+
+    function closeNewContact() {
+      contactsScreen.classList.remove('new-contact');
+      contactsNewContactScreen.setAttribute('aria-hidden', 'true');
+    }
+
+    function resetNewContactForm() {
+      contactsNewContactFirst.value = '';
+      contactsNewContactLast.value = '';
+      contactsNewContactUsername.value = '';
+      contactsNewContactPhone.value = '';
+      contactsNewContactError.textContent = '';
+      contactsNewContactScreen.classList.remove('ready');
+    }
+
+    function refreshNewContactForm() {
+      const hasName = Boolean(contactsNewContactFirst.value.trim());
+      const hasPhone = Boolean(contactsNewContactPhone.value.replace(/\D/g, ''));
+      contactsNewContactScreen.classList.toggle('ready', hasName && hasPhone);
+      if (hasName && hasPhone) contactsNewContactError.textContent = '';
+    }
+
+    function makeSavedContact(record) {
+      const item = document.createElement('article');
+      item.className = 'contact-item saved-contact';
+      item.dataset.name = `${record.name} ${record.username || ''} ${record.phone || ''}`.toLocaleLowerCase();
+
+      const avatar = document.createElement('img');
+      avatar.className = 'contact-avatar';
+      avatar.src = 'assets/contact-almas.jpg';
+      avatar.alt = `${record.name} контакті`;
+
+      const copy = document.createElement('div');
+      copy.className = 'contact-copy';
+      const name = document.createElement('div');
+      name.className = 'contact-name';
+      name.textContent = record.name;
+      const subtitle = document.createElement('div');
+      subtitle.className = 'contact-subtitle';
+      subtitle.textContent = record.username ? `@${record.username}` : record.phone;
+      copy.append(name, subtitle);
+
+      item.append(avatar, copy);
+      item.addEventListener('click', () => openChatScreen(item));
+      document.querySelector('.contacts-list-overlay').append(item);
+      contactItems.push(item);
+      return item;
+    }
+
+    function loadSavedContacts() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(contactsStorageKey) || '[]');
+        if (Array.isArray(saved)) saved.forEach(record => {
+          if (record?.name && record?.phone) makeSavedContact(record);
+        });
+      } catch (error) {
+        // The form still works when storage is unavailable.
+      }
+    }
+
+    function saveNewContact() {
+      const firstName = contactsNewContactFirst.value.trim();
+      const lastName = contactsNewContactLast.value.trim();
+      const username = contactsNewContactUsername.value.trim().replace(/^@+/, '');
+      const phone = contactsNewContactPhone.value.trim();
+      if (!firstName || !phone.replace(/\D/g, '')) {
+        contactsNewContactError.textContent = 'Аты мен телефонды енгізіңіз';
+        refreshNewContactForm();
+        return;
+      }
+
+      const record = {
+        name: [firstName, lastName].filter(Boolean).join(' '),
+        username,
+        phone
+      };
+      makeSavedContact(record);
+      try {
+        const saved = JSON.parse(localStorage.getItem(contactsStorageKey) || '[]');
+        const next = Array.isArray(saved) ? saved : [];
+        next.push(record);
+        localStorage.setItem(contactsStorageKey, JSON.stringify(next));
+      } catch (error) {
+        // The contact remains visible for this session.
+      }
+
+      resetNewContactForm();
+      closeNewContact();
+      contactsScreen.classList.add('active');
+      contactsScreen.setAttribute('aria-hidden', 'false');
+    }
+
+    function openNewContact() {
+      closeContactsUnavailable();
+      resetNewContactForm();
+      contactsScreen.classList.add('active', 'new-contact');
+      contactsScreen.setAttribute('aria-hidden', 'false');
+      contactsNewContactScreen.setAttribute('aria-hidden', 'false');
+    }
+
+    function closeContacts() {
+      closeContactsUnavailable();
+      closeNewContact();
+      contactsScreen.classList.remove('active');
+      contactsScreen.classList.remove('searching');
+      contactsScreen.setAttribute('aria-hidden', 'true');
+      contactSearchInput.value = '';
+      contactItems.forEach(item => item.classList.remove('hidden'));
+    }
+
+    plusButton.addEventListener('click', openContacts);
+    backButton.addEventListener('click', closeContacts);
+    contactNewContactHit.addEventListener('click', openNewContact);
+    contactsNewContactBack.addEventListener('click', closeNewContact);
+    [contactsNewContactFirst, contactsNewContactLast, contactsNewContactUsername, contactsNewContactPhone]
+      .forEach(input => input.addEventListener('input', refreshNewContactForm));
+    contactsNewContactSave.addEventListener('click', saveNewContact);
+    contactUnavailableEventHit.addEventListener('click', openContactsUnavailable);
+    contactUnavailableBroadcastHit.addEventListener('click', openContactsUnavailable);
+    contactsUnavailableBack.addEventListener('click', closeContactsUnavailable);
+    contactSearchButton.addEventListener('click', () => {
+      contactsScreen.classList.add('searching');
+      contactSearchInput.focus();
+    });
+
+    contactSearchInput.addEventListener('input', () => {
+      const query = contactSearchInput.value.trim().toLocaleLowerCase();
+      contactItems.forEach(item => {
+        item.classList.toggle('hidden', query && !item.dataset.name.includes(query));
+      });
+    });
+
+    loadSavedContacts();
+
+    async function openCamera() {
+      cameraScreen.classList.add('active');
+      cameraScreen.setAttribute('aria-hidden', 'false');
+      cameraMessage.hidden = false;
+      cameraMessage.textContent = 'Камераға рұқсат беріңіз';
+
+      try {
+        if (!navigator.mediaDevices?.getUserMedia) throw new Error('camera-unavailable');
+        cameraStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: false });
+        cameraVideo.srcObject = cameraStream;
+        cameraMessage.hidden = true;
+      } catch (error) {
+        cameraMessage.textContent = 'Камераны ашу үшін браузерге рұқсат беріңіз';
+      }
+    }
+
+    function closeCamera() {
+      cameraStream?.getTracks().forEach(track => track.stop());
+      cameraStream = null;
+      cameraVideo.srcObject = null;
+      cameraScreen.classList.remove('active');
+      cameraScreen.setAttribute('aria-hidden', 'true');
+    }
+
+    cameraButton.addEventListener('click', openCamera);
+    cameraClose.addEventListener('click', closeCamera);
+
+    function closeMoreMenu() {
+      moreMenu.classList.remove('active');
+      moreBackdrop.classList.remove('active');
+    }
+
+    function openMoreMenu(event) {
+      event?.stopPropagation();
+      moreMenu.classList.add('active');
+      moreBackdrop.classList.add('active');
+    }
+
+    moreButton.addEventListener('click', event => {
+      event.stopPropagation();
+      const isOpen = moreMenu.classList.toggle('active');
+      moreBackdrop.classList.toggle('active', isOpen);
+    });
+    contactMenuButton.addEventListener('click', openMoreMenu);
+    callsMoreButton.addEventListener('click', openMoreMenu);
+    moreBackdrop.addEventListener('click', closeMoreMenu);
+    function openSettings() {
+      closeMoreMenu();
+      settingsScreen.classList.add('active');
+      settingsScreen.setAttribute('aria-hidden', 'false');
+    }
+
+    function resetSettingsSearch() {
+      settingsScreen.classList.remove('searching');
+      settingsScreen.classList.remove('search-results');
+      settingsScreen.classList.remove('filtered');
+      settingsReferenceSearchInput.value = '';
+      settingsSearchResult.textContent = '';
+      settingsFilteredRow.src = 'assets/settings-row-facebook-instagram.jpg';
+      settingsFilteredRow.alt = 'Facebook және Instagram';
+      settingsSearchCategoryIcon.src = 'assets/settings-icon-account.jpg';
+      settingsSearchCategoryIcon.alt = 'Аккаунт белгішесі';
+      settingsSearchCategoryTitle.textContent = '';
+      settingsSearchItems.replaceChildren();
+      settingsReferenceScroll.scrollTop = 0;
+    }
+
+    function closeSettings() {
+      resetSettingsSearch();
+      settingsScreen.classList.remove('active');
+      settingsScreen.setAttribute('aria-hidden', 'true');
+    }
+
+    moreMenu.querySelectorAll('.more-menu-item').forEach(item => item.addEventListener('click', () => {
+      if (item.dataset.open === 'settings') openSettings();
+      else closeMoreMenu();
+    }));
+    settingsBack.addEventListener('click', closeSettings);
+    settingsReferenceBack.addEventListener('click', () => {
+      if (settingsScreen.classList.contains('searching')) resetSettingsSearch();
+      else closeSettings();
+    });
+    settingsReferenceSearch.addEventListener('click', () => {
+      settingsScreen.classList.remove('searching');
+      settingsScreen.classList.remove('search-results');
+      settingsReferenceSearchInput.value = '';
+    });
+    settingsSearchClear.addEventListener('click', () => {
+      settingsReferenceSearchInput.value = '';
+      settingsReferenceSearchInput.dispatchEvent(new Event('input'));
+      settingsReferenceSearchInput.focus();
+    });
+
+    function showSettingsSearchResults(match) {
+      settingsSearchCategoryIcon.src = `assets/settings-icon-${match.asset}.jpg`;
+      settingsSearchCategoryIcon.alt = `${match.label} белгішесі`;
+      settingsSearchCategoryTitle.textContent = match.label;
+      settingsSearchItems.replaceChildren();
+      match.results.forEach(title => {
+        const item = document.createElement('div');
+        item.className = 'settings-search-item';
+
+        const itemTitle = document.createElement('div');
+        itemTitle.className = 'settings-search-item-title';
+        itemTitle.textContent = title;
+
+        const itemSubtitle = document.createElement('div');
+        itemSubtitle.className = 'settings-search-item-subtitle';
+        itemSubtitle.textContent = match.label;
+
+        item.append(itemTitle, itemSubtitle);
+        settingsSearchItems.append(item);
+      });
+      settingsScreen.classList.add('search-results');
+      settingsSearchResults.scrollTop = 0;
+    }
+
+    settingsReferenceSearchInput.addEventListener('input', () => {
+      const query = settingsReferenceSearchInput.value.trim().toLocaleLowerCase();
+      if (!query) {
+        settingsScreen.classList.remove('search-results');
+        settingsScreen.classList.remove('filtered');
+        settingsSearchResult.textContent = 'Бөлім атауын жазыңыз';
+        return;
+      }
+
+      const match = settingsIndex.find(item => [item.label, ...item.keywords, ...item.results].some(value => {
+        const normalizedValue = value.toLocaleLowerCase();
+        return normalizedValue.includes(query) || query.includes(normalizedValue);
+      }));
+      if (!match) {
+        settingsScreen.classList.remove('search-results');
+        settingsScreen.classList.remove('filtered');
+        settingsSearchResult.textContent = 'Нәтиже табылмады';
+        return;
+      }
+
+      settingsScreen.classList.remove('filtered');
+      showSettingsSearchResults(match);
+      settingsSearchResult.textContent = `Табылды: ${match.label}`;
+    });
+  </script>
+</body>
+</html>
