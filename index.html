@@ -116,6 +116,18 @@
     .icon-button svg { width: 5.1cqw; height: 5.1cqw; }
     .menu-dots { width: 1.4cqw; height: 5.4cqw; }
 
+    .notification-button {
+      color: var(--primary);
+    }
+
+    .notification-button.enabled {
+      color: var(--green);
+    }
+
+    .notification-button.denied {
+      color: var(--muted);
+    }
+
     .search-wrap {
       position: relative;
       display: block;
@@ -2639,6 +2651,12 @@
             <circle cx="12" cy="13.5" r="3.2"/>
           </svg>
         </button>
+        <button class="icon-button notification-button" aria-label="Хабарландыруларды қосу" title="Хабарландыруларды қосу">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9Z"/>
+            <path d="M10 21h4"/>
+          </svg>
+        </button>
         <button class="icon-button" data-action="more" aria-label="Қосымша мәзір">
           <svg class="menu-dots" viewBox="0 0 4 18" fill="currentColor" aria-hidden="true"><circle cx="2" cy="2" r="1.7"/><circle cx="2" cy="9" r="1.7"/><circle cx="2" cy="16" r="1.7"/></svg>
         </button>
@@ -4017,6 +4035,8 @@
     const liveUsers = document.querySelector('#liveUsers');
     const liveMessages = document.querySelector('#liveMessages');
     const chatSendHit = document.querySelector('.chat-send-hit');
+    const notificationButton = document.querySelector('.notification-button');
+    const toast = document.querySelector('.toast');
     const deviceTokenStorageKey = 'whatsapp-server-device-token-v1';
     let realtimeUser = null;
     let realtimeUsers = [];
@@ -4024,6 +4044,72 @@
     let selectedRealtimeUserId = null;
     let reconnectTimer = null;
     let currentConversation = [];
+    let toastTimer = null;
+
+    function showToast(message, duration = 3600) {
+      if (!toast) return;
+      toast.textContent = message;
+      toast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove('show'), duration);
+    }
+
+    function updateNotificationButton() {
+      if (!notificationButton) return;
+      const supported = 'Notification' in window;
+      const permission = supported ? Notification.permission : 'unsupported';
+      notificationButton.classList.toggle('enabled', permission === 'granted');
+      notificationButton.classList.toggle('denied', permission === 'denied' || permission === 'unsupported');
+      notificationButton.title = permission === 'granted'
+        ? 'Хабарландыру қосулы'
+        : permission === 'denied'
+          ? 'Хабарландыру браузерде бұғатталған'
+          : 'Хабарландыруларды қосу';
+      notificationButton.setAttribute('aria-label', notificationButton.title);
+    }
+
+    async function requestNotificationPermission() {
+      if (!('Notification' in window)) {
+        showToast('Бұл браузер хабарландыруды қолдамайды');
+        updateNotificationButton();
+        return false;
+      }
+      if (Notification.permission === 'granted') {
+        showToast('Хабарландыру қосулы');
+        updateNotificationButton();
+        return true;
+      }
+      if (Notification.permission === 'denied') {
+        showToast('Хабарландыру браузер баптауында бұғатталған');
+        updateNotificationButton();
+        return false;
+      }
+      const permission = await Notification.requestPermission();
+      updateNotificationButton();
+      showToast(permission === 'granted' ? 'Хабарландыру қосылды' : 'Хабарландыру қосылмады');
+      return permission === 'granted';
+    }
+
+    function notifyIncomingMessage(message) {
+      const sender = realtimeUsers.find(user => user.id === message.from);
+      const senderName = userLabel(sender) || 'Жаңа хабарлама';
+      showToast(`${senderName}: ${message.text}`);
+      if ('Notification' in window && Notification.permission === 'granted') {
+        const notification = new Notification(senderName, {
+          body: message.text,
+          tag: `whatsapp-message-${message.id}`,
+          renotify: true,
+          icon: 'assets/contact-almas.jpg',
+        });
+        notification.addEventListener('click', () => {
+          window.focus();
+          notification.close();
+        });
+      }
+    }
+
+    notificationButton?.addEventListener('click', () => { void requestNotificationPermission(); });
+    updateNotificationButton();
 
     function getDeviceToken() {
       let token = localStorage.getItem(deviceTokenStorageKey);
@@ -4136,6 +4222,9 @@
       }
       if (payload.type === 'message') {
         const message = payload.message;
+        if (message.to === realtimeUser?.id && message.from !== realtimeUser?.id) {
+          notifyIncomingMessage(message);
+        }
         const isCurrentConversation = selectedRealtimeUserId &&
           ((message.from === selectedRealtimeUserId && message.to === realtimeUser?.id) ||
            (message.to === selectedRealtimeUserId && message.from === realtimeUser?.id));
@@ -4184,6 +4273,10 @@
         realtimeUsers = usersData.users || [realtimeUser];
         refreshLiveUsers();
         connectRealtime();
+        if ('Notification' in window && Notification.permission === 'default') {
+          showToast('Келген хабарды көру үшін 🔔 батырмасын басыңыз', 5200);
+          setTimeout(() => { void requestNotificationPermission(); }, 900);
+        }
       } catch (error) {
         showServerError(error instanceof Error ? error.message : 'Серверге қосылу мүмкін болмады');
       }
