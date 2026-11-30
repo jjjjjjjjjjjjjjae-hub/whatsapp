@@ -12,7 +12,11 @@ type ChatMessage = {
   id: string;
   from: string;
   to: string;
+  kind: "text" | "image";
   text: string;
+  mediaData?: string;
+  mediaName?: string;
+  mediaType?: string;
   createdAt: number;
 };
 
@@ -72,6 +76,14 @@ export class ChatRoom extends DurableObject<Env> {
           created_at INTEGER NOT NULL
         )
       `);
+      for (const statement of [
+        "ALTER TABLE messages ADD COLUMN kind TEXT NOT NULL DEFAULT 'text'",
+        "ALTER TABLE messages ADD COLUMN media_data TEXT",
+        "ALTER TABLE messages ADD COLUMN media_name TEXT",
+        "ALTER TABLE messages ADD COLUMN media_type TEXT",
+      ]) {
+        try { this.ctx.storage.sql.exec(statement); } catch { /* column already exists */ }
+      }
       this.ctx.storage.sql.exec(
         "CREATE INDEX IF NOT EXISTS messages_pair ON messages(sender_id, recipient_id, created_at)",
       );
@@ -130,10 +142,14 @@ export class ChatRoom extends DurableObject<Env> {
         id: string;
         sender_id: string;
         recipient_id: string;
+        kind: string | null;
         text: string;
+        media_data: string | null;
+        media_name: string | null;
+        media_type: string | null;
         created_at: number;
       }>(
-        `SELECT id, sender_id, recipient_id, text, created_at
+        `SELECT id, sender_id, recipient_id, kind, text, media_data, media_name, media_type, created_at
          FROM messages
          WHERE (sender_id = ? AND recipient_id = ?) OR (sender_id = ? AND recipient_id = ?)
          ORDER BY created_at ASC LIMIT 100`,
@@ -172,7 +188,7 @@ export class ChatRoom extends DurableObject<Env> {
     const userId = attachment?.userId;
     if (!userId) return;
 
-    let payload: { type?: string; to?: string; text?: string };
+    let payload: { type?: string; to?: string; text?: string; data?: string; name?: string; mimeType?: string };
     try {
       payload = JSON.parse(typeof raw === "string" ? raw : new TextDecoder().decode(raw));
     } catch {
@@ -188,7 +204,10 @@ export class ChatRoom extends DurableObject<Env> {
       socket.send(JSON.stringify({ type: "history", with: payload.to, messages: this.history(userId, payload.to) }));
       return;
     }
-    if (payload.type !== "message" || !payload.to || !payload.text?.trim()) return;
+    const isTextMessage = payload.type === "message";
+    const isImageMessage = payload.type === "image";
+    if (!payload.to || (!isTextMessage && !isImageMessage)) return;
+    if (isTextMessage && !payload.text?.trim()) return;
 
     const recipient = this.userById(payload.to);
     if (!recipient) {
@@ -196,20 +215,33 @@ export class ChatRoom extends DurableObject<Env> {
       return;
     }
 
-    const text = sanitizeMessageText(payload.text.trim()).slice(0, 2000);
+    const imageData = payload.data?.trim() || "";
+    if (isImageMessage && (!/^data:image\/(?:jpeg|jpg|png|webp);base64,[A-Za-z0-9+/=]+$/i.test(imageData) || imageData.length > 1200000)) {
+      socket.send(JSON.stringify({ type: "error", message: "Фото тым үлкен немесе жарамсыз" }));
+      return;
+    }
+    const text = isImageMessage ? "Фото" : sanitizeMessageText(payload.text?.trim() || "").slice(0, 2000);
     const message: ChatMessage = {
       id: crypto.randomUUID(),
       from: userId,
       to: recipient.id,
+      kind: isImageMessage ? "image" : "text",
       text,
+      mediaData: isImageMessage ? imageData : undefined,
+      mediaName: isImageMessage ? (payload.name?.trim().slice(0, 120) || "Фото") : undefined,
+      mediaType: isImageMessage ? (payload.mimeType?.trim() || "image/jpeg") : undefined,
       createdAt: Date.now(),
     };
     this.ctx.storage.sql.exec(
-      "INSERT INTO messages (id, sender_id, recipient_id, text, created_at) VALUES (?, ?, ?, ?, ?)",
+      "INSERT INTO messages (id, sender_id, recipient_id, kind, text, media_data, media_name, media_type, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
       message.id,
       message.from,
       message.to,
+      message.kind,
       message.text,
+      message.mediaData ?? null,
+      message.mediaName ?? null,
+      message.mediaType ?? null,
       message.createdAt,
     );
     this.sendToUsers([message.from, message.to], { type: "message", message });
@@ -245,14 +277,22 @@ export class ChatRoom extends DurableObject<Env> {
     id: string;
     sender_id: string;
     recipient_id: string;
+    kind: string | null;
     text: string;
+    media_data: string | null;
+    media_name: string | null;
+    media_type: string | null;
     created_at: number;
   }): ChatMessage {
     return {
       id: row.id,
       from: row.sender_id,
       to: row.recipient_id,
+      kind: row.kind === "image" ? "image" : "text",
       text: sanitizeMessageText(row.text),
+      mediaData: row.media_data || undefined,
+      mediaName: row.media_name || undefined,
+      mediaType: row.media_type || undefined,
       createdAt: row.created_at,
     };
   }
