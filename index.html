@@ -4358,7 +4358,9 @@
         return;
       }
       if (payload.type === 'history' && payload.with === selectedRealtimeUserId) {
-        currentConversation = payload.messages || [];
+        const merged = new Map(currentConversation.map(message => [message.id, message]));
+        (payload.messages || []).forEach(message => merged.set(message.id, message));
+        currentConversation = [...merged.values()].sort((a, b) => a.createdAt - b.createdAt);
         renderConversation();
         return;
       }
@@ -4388,7 +4390,6 @@
       realtimeSocket = new WebSocket(`${wsBase}/ws?user=${encodeURIComponent(realtimeUser.id)}`);
       realtimeSocket.addEventListener('open', () => {
         realtimeSocket.send(JSON.stringify({ type: 'users' }));
-        requestConversationHistory();
       });
       realtimeSocket.addEventListener('message', event => {
         try { handleRealtimePayload(JSON.parse(event.data)); } catch { /* ignore malformed packets */ }
