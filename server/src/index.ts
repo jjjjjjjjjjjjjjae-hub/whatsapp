@@ -45,6 +45,12 @@ function tokenFrom(request: Request) {
   return request.headers.get("x-device-token")?.trim() || "";
 }
 
+const SMOKING_WORD_PATTERN = /(?:темек|шылым|сигарет|сигар|вейп|vape|кальян|никотин|табак|tobacco|smok|курить|курю|курит|курил)\p{L}*/giu;
+
+function sanitizeMessageText(text: string) {
+  return text.replace(SMOKING_WORD_PATTERN, "sm");
+}
+
 export class ChatRoom extends DurableObject<Env> {
   constructor(ctx: DurableObjectState, env: Env) {
     super(ctx, env);
@@ -190,7 +196,7 @@ export class ChatRoom extends DurableObject<Env> {
       return;
     }
 
-    const text = payload.text.trim().slice(0, 2000);
+    const text = sanitizeMessageText(payload.text.trim()).slice(0, 2000);
     const message: ChatMessage = {
       id: crypto.randomUUID(),
       from: userId,
@@ -246,7 +252,7 @@ export class ChatRoom extends DurableObject<Env> {
       id: row.id,
       from: row.sender_id,
       to: row.recipient_id,
-      text: row.text,
+      text: sanitizeMessageText(row.text),
       createdAt: row.created_at,
     };
   }

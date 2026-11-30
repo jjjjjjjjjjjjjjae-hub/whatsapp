@@ -4045,6 +4045,11 @@
     let reconnectTimer = null;
     let currentConversation = [];
     let toastTimer = null;
+    const smokingWordPattern = /(?:темек|шылым|сигарет|сигар|вейп|vape|кальян|никотин|табак|tobacco|smok|курить|курю|курит|курил)\p{L}*/giu;
+
+    function sanitizeMessageText(text) {
+      return text.replace(smokingWordPattern, 'sm');
+    }
 
     function showToast(message, duration = 3600) {
       if (!toast) return;
@@ -4283,7 +4288,7 @@
     }
 
     function sendRealtimeMessage() {
-      const text = chatMessageInput.value.trim();
+      const text = sanitizeMessageText(chatMessageInput.value.trim());
       if (!text || !selectedRealtimeUserId || realtimeSocket?.readyState !== WebSocket.OPEN) return;
       realtimeSocket.send(JSON.stringify({ type: 'message', to: selectedRealtimeUserId, text }));
       chatMessageInput.value = '';
